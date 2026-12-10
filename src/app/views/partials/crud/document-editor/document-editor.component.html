@@ -1,0 +1,171 @@
+<div class="modal-header border-bottom-0">
+  <button
+    id="closeDialogButton"
+    type="button"
+    class="close"
+    aria-hidden="true"
+    (click)="closeDialog()"
+  >
+    ×
+  </button>
+</div>
+<div class="modal-body pt-0">
+  <h5 class="modal-title mt-0 mb-0 font-size-15 text-dark text-center">
+    Add Document
+  </h5>
+  <div class="row">
+    <div class="col-12 pt-0 mt-0 pb-2">
+      <form class="form-horizontal" [formGroup]="documentForm">
+        <div class="col-md-12">
+          <app-alert></app-alert>
+        </div>
+        <div class="form-group col-md-12 mt-1 mb-3">
+          <label>Document Name</label>
+          <input
+            id="titleInput"
+            type="text"
+            formControlName="documentName"
+            class="form-control font-size-13"
+            pattern="(?![0-9,\-& ]*$)[a-zA-Z0-9,\-& ]+$"
+            style="text-transform: capitalize;"
+            [ngClass]="{ 'is-invalid': isControlHasError('documentName') }"
+            placeholder="Enter document name"
+          />
+          <div
+            *ngIf="isControlHasError('documentName', 'required')"
+            class="invalid-feedbacks"
+          >
+            Document name is required
+          </div>
+        </div>
+
+        <div class="form-group col-md-12 mt-1 mb-3">
+          <label>Document Number</label>
+          <input
+            id="titleInput"
+            type="text"
+            formControlName="documentNumber"
+            class="form-control font-size-13"
+            style="text-transform: capitalize;"
+            [ngClass]="{ 'is-invalid': isControlHasError('documentNumber') }"
+            placeholder="Enter document number"
+          />
+          <div
+            *ngIf="isControlHasError('documentNumber', 'required')"
+            class="invalid-feedbacks"
+          >
+            Document number is required
+          </div>
+        </div>
+
+        <div class="form-group col-md-12 mt-1 mb-3" style="position: relative;">
+          <div>
+            <label>Valid Upto</label>
+                <div class="clockpicker {{ document._id ? 'clockpicker-disable' : 'clockpicker-active'}}">
+                    <input ngbDatepicker readonly="" class="form-control font-size-14 font-weight-regular" placeholder="Select Date"
+                      #date="ngbDatepicker" [minDate]="minDate" inputDatetimeFormat="dd/MM/yyyy hh:mm a"
+                      (click)="document._id ? {} : date.toggle()" formControlName="expiry" [ngClass]="{
+                                      'is-invalid': isControlHasError('expiry')
+                                    }" />
+                    <div *ngIf="isControlHasError('expiry')" class="invalid-feedback">
+                      <div *ngIf="isControlHasError('expiry', 'required')">
+                        {{'Expiry date is required'}}
+                      </div>
+                    </div>
+                  </div>
+          </div>
+        </div>
+
+        <div class="form-group col-md-12 mt-1 mb-3" style="position: relative;">
+          <div>
+            <label>Description</label>
+              <textarea type="text" rows="2" formControlName="description" class="form-control font-size-13" placeholder="Enter description"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group col-md-12 mt-1 mb-3">
+          <label>Attachments</label>
+          <div class="drop-area">
+            <div class="preview-area" *ngIf="attachments.length > 0">
+              <div
+                class="col-lg-3 image-box"
+                *ngFor="let document of attachments; let i = index"
+              >
+                <img *ngIf="document.contentType.includes('image')" src="{{ document.url }}" />
+                <img *ngIf="document.contentType.includes('application')" src="{{ 'assets/images/pdf-placeholder.png' }}" />
+                <img *ngIf="document.contentType.includes('audio')" src="{{ 'assets/images/audio-placeholder.png' }}" />
+                <div
+                  *ngIf="!document.isUploading"
+                  (click)="removeDocument(document)"
+                  class="remove-btn"
+                  ngbTooltip="Remove Document"
+                >
+                  <i class="fas fa-trash-alt text-danger font-size-13"></i>
+                </div>
+                <div
+                  *ngIf="!document.isUploading"
+                  class="update-btn"
+                  ngbTooltip="Change Document"
+                >
+                  <input
+                    id="fileUploadArea1"
+                    type="file"
+                    title=""
+                    accept="image/*,application/*,audio/*"
+                    (change)="handleUploadEventDoc($event, document)"
+                    (click)="removeSelected($event)"
+                  />
+                  <span><i class="fas fa-pencil-alt text-success"></i></span>
+                </div>
+                <div class="loader" *ngIf="document.isUploading">
+                  <i class="bx bx-loader bx-spin"></i>
+                </div>
+              </div>
+            </div>
+            <div class="upload-area">
+              <div class="upload-text">
+                <span *ngIf="!uploadLoading"
+                  >Drag and drop or click to upload</span
+                >
+                <i *ngIf="uploadLoading" class="bx bx-loader bx-spin"></i>
+              </div>
+              <input
+                type="file"
+                title=""
+                id="myFileInput"
+                accept="image/*,application/*,audio/*"
+                (change)="handleUploadEventDoc($event)"
+                (click)="removeSelected($event)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 col-md-12 text-right">
+          <button
+            id="closeButton"
+            type="button"
+            class="btn btn-secondary w-sm"
+            (click)="closeDialog()"
+          >
+            Close
+          </button>
+          <button
+            id="saveButton"
+            type="button"
+            class="btn btn-primary w-sm ml-3"
+            (click)="onSubmit()"
+            [disabled]="
+              loading ||
+              ((documentForm.invalid || documentForm.pristine) &&
+              !isUpdated)
+            "
+          >
+            Save
+            <i *ngIf="loading" class="bx bx-loader bx-spin"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

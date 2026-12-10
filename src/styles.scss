@@ -1,0 +1,735 @@
+// Add globel styles and module imports...
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "src/assets/scss/theme/_theme.scss";
+@import "src/assets/scss/theme/_ui-elements.scss";
+
+@import "~@angular/material/prebuilt-themes/indigo-pink.css";
+@import "~@ng-select/ng-select/themes/default.theme.css";
+
+body {
+  background-color: #ffffff;
+  font-family: 'Jost', 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Inter', sans-serif;
+  color: #363636;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Global Portal Buttons & Forms
+// Unified action-button height used by Add / Edit / Back / Save / Sign In / etc.
+$app-btn-height: 42px;
+
+.theme-btn,
+.btn-primary,
+.btn-outline-primary,
+.btn-secondary,
+.btn-outline-secondary,
+.btn-success,
+.btn-outline-success,
+.btn-danger,
+.btn-outline-danger,
+.btn-warning,
+.btn-info {
+  height: $app-btn-height !important;
+  min-height: $app-btn-height !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  border-radius: 8px !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif !important;
+}
+
+// Auth Sign In / Sign Up keep previous larger button size
+.login-form .theme-btn.btn-style-one,
+.login-form.default-form .theme-btn.btn-style-one {
+  height: 56px !important;
+  min-height: 56px !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
+.btn-primary,
+.theme-btn.btn-style-one {
+  background-color: #0066FF !important;
+  border-color: #0066FF !important;
+  color: #ffffff !important;
+  font-weight: 500 !important;
+  transition: all 0.25s ease-in-out !important;
+
+  &:hover, &:focus, &:active {
+    background-color: #004ACC !important;
+    border-color: #004ACC !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.25) !important;
+  }
+}
+
+.btn-outline-primary {
+  color: #0066FF !important;
+  border-color: #0066FF !important;
+  font-weight: 500 !important;
+  background-color: transparent !important;
+
+  &:hover, &:focus, &:active {
+    background-color: #0066FF !important;
+    border-color: #0066FF !important;
+    color: #ffffff !important;
+  }
+}
+
+// Keep compact icon/table action buttons smaller
+.option-box .option-list button,
+.btn-sm,
+.theme-btn.btn-sm,
+.btn.btn-sm {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  font-size: 13px !important;
+}
+
+.form-control {
+  border-radius: 8px;
+  border: 1px solid #ECEDF2;
+  font-size: 14px;
+  color: #0B1530;
+
+  &:focus {
+    border-color: #0066FF !important;
+    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12) !important;
+    background-color: #ffffff !important;
+  }
+}
+
+.custom-day {
+  text-align: center;
+  padding: 0.185rem 0.25rem;
+  display: inline-block;
+  height: 2rem;
+  width: 2rem;
+}
+
+.custom-day.focused {
+  background-color: #e6e6e6;
+}
+
+.custom-day.range,
+.custom-day:hover {
+  background-color: #0066FF;
+  color: white;
+}
+
+.custom-day.faded {
+  background-color: #0066FF;
+}
+
+// btn
+.btn-dark:not(:disabled):not(.disabled):active:focus, 
+.btn-dark:not(:disabled):not(.disabled).active:focus, 
+.show > .btn-dark.dropdown-toggle:focus {
+  box-shadow: 0 0 0 0.15rem transparent !important;
+}
+
+.btn-dark:focus, .btn-dark.focus {
+  color: #fff;
+  background-color: #23272b;
+  border-color: #1d2124;
+  box-shadow: 0 0 0 0.15rem transparent;
+}
+
+// ng-select
+.ng-select-container {
+  border-bottom: 1px solid #0066FF !important;
+}
+
+// for filter
+.rounded {
+  border-radius: 1.5rem !important;
+  border-color: #CED4DA;
+}
+
+.rounded:hover, .rounded:active, .rounded:focus {
+  background-color: transparent !important;
+  box-shadow: transparent !important;
+}
+
+/*pagination*/
+.page-link {
+  position: relative;
+  display: block;
+  padding: 0.5rem 0.85rem !important;
+  margin-left: -1px;
+  line-height: 1.25;
+  color: #74788d;
+  background-color: #fff;
+  border: 1px solid #ced4da;
+}
+
+/* table css changes*/
+.table {
+  thead {
+    th {
+      vertical-align: bottom;
+      border-bottom: 1px solid #ECEDF2;
+      background-color: #F5F7FC !important;
+      color: #0066FF !important;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+  tbody {
+    tr {
+      td {
+        color: #5A6B8A !important;
+        font-size: 14px;
+        p {
+          color: #74788D !important;
+        }
+      }
+    }
+  }
+}
+
+.badge-success {
+  color: #fff;
+  background-color: #34A853 !important;
+  padding: 6px 6px 6px 6px !important;
+}
+
+.badge-grey {
+  color: #fff;
+  background-color: #ccc !important;
+  padding: 6px 6px 6px 6px !important;
+}
+
+.badge-success-light {
+  color: #fff;
+  background-color: #a1e3cb !important;
+  padding: 6px 6px 6px 6px !important;
+}
+
+.badge-warning {
+  color: #fff;
+  background-color: #F9AB00 !important;
+  padding: 6px 6px 6px 6px !important;
+}
+
+.badge-info {
+  color: #fff;
+  background-color: #0066FF !important;
+  padding: 6px 6px 6px 6px !important;
+}
+
+.badge-info-light {
+  color: #fff;
+  background-color: #50A5F1 !important;
+  padding: 6px 6px 6px 6px !important;
+}
+
+.badge-danger {
+  color: #fff;
+  background-color: #D93025 !important;
+  padding: 6px 6px 6px 6px !important;
+}
+
+.badge-danger-light {
+  color: #fff;
+  background-color: #fc8080 !important;
+  padding: 6px 6px 6px 6px !important;
+}
+
+// for kys status color
+.badge-soft-success {
+  color: #34A853 !important;
+  background-color: #E1F2E5 !important;
+  padding: 6px 6px 6px 6px !important;
+  border-radius: 6px !important;
+}
+
+.badge-soft-danger {
+  color: #D93025 !important;
+  background-color: #FCE8E6 !important;
+  padding: 6px 6px 6px 6px !important;
+  border-radius: 6px !important;
+  font-weight: 400 !important;
+}
+
+.badge-soft-warning {
+  color: #B06000 !important;
+  background-color: #FEF7E0 !important;
+  padding: 6px 6px 6px 6px !important;
+  border-radius: 6px !important;
+  font-weight: 400 !important;
+}
+
+.badge-soft-info {
+  color: #0066FF !important;
+  background-color: #EBF2FF !important;
+  padding: 6px 6px 6px 6px !important;
+  border-radius: 6px !important;
+  font-weight: 400 !important;
+}
+
+// card bg color
+.bg-soft-success {
+  background: rgba(52, 168, 83, 0.15) !important;
+}
+
+.bg-soft-danger {
+  background: rgba(217, 48, 37, 0.1) !important;
+}
+
+.bg-soft-warning {
+  background: rgba(249, 171, 0, 0.12) !important;
+}
+
+.bg-soft-info {
+  background: rgba(0, 102, 255, 0.12) !important;
+}
+
+.bg-success {
+  background: rgba(52, 168, 83, 1) !important;
+}
+
+.bg-danger {
+  background: rgba(217, 48, 37, 1) !important;
+}
+
+.bg-warning {
+  background: rgba(249, 171, 0, 1) !important;
+}
+
+.bg-info {
+  background: rgba(0, 102, 255, 1) !important;
+}
+
+// for rating
+.badge-primary {
+  color: #fff;
+  background-color: #0066FF !important;
+
+  .mdi-star {
+    color: #F9AB00 !important;
+  }
+}
+
+.rupees-symbol {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Inter', sans-serif !important;
+}
+
+.input--textfield {
+  color: transparent !important;
+  cursor: pointer;
+  text-shadow: 0 0 0 black !important;
+  &:focus {
+    outline: none !important;
+  }
+}
+
+.flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+/*Advance search dropdown on hover text color*/
+.ng-select {
+  .ng-dropdown-panel {
+    .ng-option.ng-option-marked {
+      background-color: #EBF2FF !important;
+      color: #0066FF !important;
+      font-weight: 500;
+    }
+  }
+}
+
+.ng-select-container {
+  border: 1px solid #CED4DA;
+  box-shadow: none;
+}
+
+.bg-dark {
+  background-color: #343A40;
+}
+
+.form-control:disabled,
+.form-control:read-only,
+input:read-only,
+textarea:read-only,
+.clockpicker-disable .form-control:read-only {
+  background-color: #F0F5F7 !important;
+}
+
+.clockpicker-active .form-control:read-only {
+  background-color: #FFFFFF !important;
+}
+
+.disable-color {
+  background-color: #F0F5F7 !important;
+}
+
+.white-color {
+  background-color: #FFFFFF !important;
+}
+
+// Compact layout spacing overrides for 100% desktop/laptop resolution
+.page-content {
+  padding-top: calc(70px + 14px) !important;
+  padding-bottom: 20px !important;
+}
+
+// Global ngb modal & backdrop positioning fix
+ngb-modal-backdrop,
+.modal-backdrop {
+  z-index: 1050 !important;
+  opacity: 0.55 !important;
+  background-color: #000000 !important;
+}
+
+ngb-modal-window,
+.modal {
+  z-index: 1055 !important;
+  display: block !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+
+  .modal-dialog {
+    z-index: 1060 !important;
+    pointer-events: auto !important;
+  }
+
+  .modal-content {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    border: 1px solid #ECEDF2 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2) !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 1065 !important;
+  }
+}
+
+
+// ==========================================================================
+// PORTAL JOB BOARD MENU & SIDEBAR GLOBAL OVERRIDES
+// ==========================================================================
+.vertical-menu {
+  background: #ffffff !important;
+  border-right: 1px solid #ECEDF2 !important;
+  box-shadow: 0px 6px 15px rgba(64, 79, 104, 0.05) !important;
+
+  #sidebar-menu {
+    ul li {
+      a {
+        color: #5A6B8A !important;
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Inter', sans-serif !important;
+        transition: all 0.25s ease !important;
+
+        i {
+          color: #5A6B8A !important;
+          transition: all 0.25s ease !important;
+        }
+
+        &:hover {
+          color: #0066FF !important;
+          background-color: rgba(0, 102, 255, 0.08) !important;
+
+          i {
+            color: #0066FF !important;
+          }
+
+          span {
+            color: #0066FF !important;
+          }
+        }
+
+        &.active,
+        &.mm-active {
+          color: #0066FF !important;
+          background-color: rgba(0, 102, 255, 0.08) !important;
+          font-weight: 500 !important;
+          border-left: 3px solid #0066FF !important;
+
+          i {
+            color: #0066FF !important;
+          }
+
+          span {
+            color: #0066FF !important;
+          }
+        }
+      }
+
+      // Submenu selected: text color only — no background / left border
+      ul.sub-menu li a {
+        color: #5A6B8A !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        border-left: none !important;
+
+        &:hover {
+          color: #0066FF !important;
+          background: transparent !important;
+          background-color: transparent !important;
+        }
+
+        &.active,
+        &.mm-active {
+          color: #0066FF !important;
+          background: transparent !important;
+          background-color: transparent !important;
+          border: none !important;
+          border-left: none !important;
+          font-weight: 600 !important;
+        }
+      }
+
+      ul.sub-menu li.mm-active > a {
+        color: #0066FF !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        border-left: none !important;
+      }
+    }
+  }
+}
+
+// Global active pill and filter tab active states
+.pill-btn.active {
+  color: #0066FF !important;
+  background-color: #ffffff !important;
+}
+
+.nav-pills .nav-link.active, 
+.nav-pills .show > .nav-link {
+  background-color: #0066FF !important;
+  color: #ffffff !important;
+}
+
+// Global breadcrumb and page title styling
+.page-title-box {
+  h4 {
+    color: #0B1530 !important;
+    font-weight: 600 !important;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Inter', sans-serif !important;
+  }
+}
+
+
+// ==========================================================================
+// REUSABLE PORTAL BUTTON & UI UTILITY CLASSES
+// ==========================================================================
+
+// Style Two: Dark Navy Button
+.theme-btn.btn-style-two {
+  background-color: #0C1B2A !important;
+  border: 1px solid #0C1B2A !important;
+  color: #ffffff !important;
+  font-weight: 500 !important;
+  text-align: center;
+  transition: all 0.25s ease-in-out !important;
+
+  &:hover, &:focus, &:active {
+    background-color: #0066FF !important;
+    border-color: #0066FF !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.25) !important;
+  }
+}
+
+// Style Three: Light Blue / Ghost Button
+.theme-btn.btn-style-three {
+  background-color: #EBF2FF !important;
+  border: 1px solid #EBF2FF !important;
+  color: #0066FF !important;
+  font-weight: 500 !important;
+  text-align: center;
+  transition: all 0.25s ease-in-out !important;
+
+  &:hover, &:focus, &:active {
+    background-color: #0066FF !important;
+    border-color: #0066FF !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.25) !important;
+  }
+}
+
+// Style Four: Clean White Button with Border
+.theme-btn.btn-style-four {
+  background-color: #ffffff !important;
+  border: 1px solid #ECEDF2 !important;
+  color: #0B1530 !important;
+  font-weight: 500 !important;
+  text-align: center;
+  transition: all 0.25s ease-in-out !important;
+
+  &:hover, &:focus, &:active {
+    background-color: #F5F7FC !important;
+    border-color: #0066FF !important;
+    color: #0066FF !important;
+  }
+}
+
+// Reusable Portal Card Block
+.portal-card {
+  background: #ffffff;
+  border: 1px solid #ECEDF2;
+  border-radius: 10px;
+  padding: 24px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+
+  &:hover {
+    border-color: #0066FF;
+    box-shadow: 0 8px 24px rgba(0, 102, 255, 0.08);
+  }
+}
+
+// Reusable Portal Soft Tag
+.portal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 20px;
+  background: #EBF2FF;
+  color: #0066FF;
+  border: 1px solid rgba(0, 102, 255, 0.12);
+
+  &.tag-success {
+    background: #E1F2E5;
+    color: #34A853;
+    border-color: rgba(52, 168, 83, 0.15);
+  }
+
+  &.tag-warning {
+    background: #FEF7E0;
+    color: #B06000;
+    border-color: rgba(249, 171, 0, 0.2);
+  }
+
+  &.tag-danger {
+    background: #FCE8E6;
+    color: #D93025;
+    border-color: rgba(217, 48, 37, 0.15);
+  }
+}
+
+
+/* ==========================================================================
+   GLOBAL TYPOGRAPHY HIERARCHY (Jost - matching index.html)
+   ========================================================================== */
+
+h1, .h1 {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-size: 50px;
+  line-height: 1.2em;
+  font-weight: 500;
+  color: #202124;
+
+  @media (max-width: 1366px) {
+    font-size: 40px;
+  }
+
+  @media (max-width: 767.98px) {
+    font-size: 30px;
+  }
+}
+
+h2, .h2 {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-size: 30px;
+  line-height: 1.2em;
+  font-weight: 500;
+  color: #202124;
+
+  @media (max-width: 767.98px) {
+    font-size: 24px;
+  }
+}
+
+h3, .h3 {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-size: 26px;
+  line-height: 1.3em;
+  font-weight: 500;
+  color: #202124;
+}
+
+h4, .h4 {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: #202124;
+}
+
+h5, .h5 {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: #202124;
+}
+
+h6, .h6 {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #202124;
+}
+
+// Body text in Regular 400
+body {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-size: 16px;
+  line-height: 28px;
+  font-weight: 400;
+  color: #363636;
+}
+
+p, .text, .body-text {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+  color: #696969;
+}
+
+// Buttons in Regular 400, size 15px
+.btn, button, .theme-btn {
+  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+}
+
+// Captions: 13/18
+caption, .caption, .caption-text, small, .small {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+// Malayalam font line height rule: raise to 1.7 for Malayalam text
+:lang(ml), [lang="ml"], .malayalam-text {
+  font-family: 'Noto Sans Malayalam', 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  line-height: 1.7 !important;
+}

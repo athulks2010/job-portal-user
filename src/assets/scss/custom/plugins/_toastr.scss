@@ -1,0 +1,157 @@
+/* ==========================================================================
+   KERALA LOCAL JOBS / PORTAL POPUP TOAST NOTIFICATIONS (ngx-toastr)
+   Modern Card Model with Crisp Status Icons, Deep Ink Typography & Smooth Shadow
+   ========================================================================== */
+
+.toast-container {
+  z-index: 999999 !important;
+
+  .ngx-toastr {
+    width: 300px !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 10px 34px 10px 42px !important;
+    margin: 0 0 8px !important;
+    background-color: #ffffff !important;
+    color: #0B1530 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 22px rgba(11, 21, 48, 0.12), 0 2px 8px rgba(11, 21, 48, 0.05) !important;
+    border: 1px solid #E2E8F0 !important;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Inter', sans-serif !important;
+    background-repeat: no-repeat !important;
+    background-position: 12px 12px !important;
+    background-size: 18px 18px !important;
+    opacity: 1 !important;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative !important;
+    overflow: hidden !important;
+
+    &:hover {
+      box-shadow: 0 10px 26px rgba(11, 21, 48, 0.14), 0 3px 10px rgba(11, 21, 48, 0.06) !important;
+      transform: translateY(-1px);
+    }
+
+    // Toast Title
+    .toast-title {
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 18px !important;
+      color: #0B1530 !important;
+      margin-bottom: 2px !important;
+      letter-spacing: -0.1px !important;
+    }
+
+    // Toast Message
+    .toast-message {
+      font-size: 12px !important;
+      font-weight: 400 !important;
+      line-height: 17px !important;
+      color: #5A6B8A !important;
+      word-break: break-word !important;
+
+      a {
+        color: #0066FF !important;
+        text-decoration: underline !important;
+        font-weight: 500 !important;
+      }
+    }
+
+    // Close Button
+    .toast-close-button {
+      position: absolute !important;
+      right: 10px !important;
+      top: 8px !important;
+      color: #8C9BA5 !important;
+      text-shadow: none !important;
+      font-size: 16px !important;
+      line-height: 1 !important;
+      font-weight: 400 !important;
+      opacity: 0.7 !important;
+      transition: all 0.2s ease !important;
+
+      &:hover,
+      &:focus {
+        color: #0B1530 !important;
+        opacity: 1 !important;
+      }
+    }
+
+    // Progress Bar
+    .toast-progress {
+      position: absolute !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      height: 2px !important;
+      opacity: 0.9 !important;
+    }
+
+    // ========================================================================
+    // Status Variants: Left Border + Crisp SVG Icons + Progress Tint
+    // ========================================================================
+
+    // 1. Success Toast (Kerala Local Jobs Brand Blue #0066FF)
+    &.toast-success {
+      border-left: 3px solid #0066FF !important;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230066FF'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/></svg>") !important;
+
+      .toast-progress {
+        background-color: #0066FF !important;
+      }
+    }
+
+    // 2. Error Toast (Red)
+    &.toast-error {
+      border-left: 3px solid #D93025 !important;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23D93025'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/></svg>") !important;
+
+      .toast-progress {
+        background-color: #D93025 !important;
+      }
+    }
+
+    // 3. Warning Toast (Amber)
+    &.toast-warning {
+      border-left: 3px solid #F9AB00 !important;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23F9AB00'><path d='M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'/></svg>") !important;
+
+      .toast-progress {
+        background-color: #F9AB00 !important;
+      }
+    }
+
+    // 4. Info Toast (KLJ Cyan-Blue Accent)
+    &.toast-info {
+      border-left: 3px solid #00B4FF !important;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300B4FF'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/></svg>") !important;
+
+      .toast-progress {
+        background-color: #00B4FF !important;
+      }
+    }
+  }
+
+  // Position Overrides for top-right
+  &.toast-top-right {
+    top: 20px !important;
+    right: 20px !important;
+  }
+}
+
+// Mobile Responsive
+@media (max-width: 576px) {
+  .toast-container {
+    width: 100% !important;
+    padding: 0 16px !important;
+    right: 0 !important;
+    left: 0 !important;
+
+    &.toast-top-right,
+    &.toast-top-center {
+      top: 16px !important;
+    }
+
+    .ngx-toastr {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
+}

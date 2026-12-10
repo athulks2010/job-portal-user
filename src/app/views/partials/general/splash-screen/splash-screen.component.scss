@@ -1,0 +1,171 @@
+// ==========================================================================
+// KERALA LOCAL JOBS – MINIMALIST BRAND LOGO SPLASH LOADER
+// Pure animated brand icon with dual orbital rings (Strictly NO GREEN)
+// ==========================================================================
+
+.app-splash-screen {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: radial-gradient(circle at center, #FFFFFF 0%, #F6F9FD 65%, #EDF3FA 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  z-index: 99999;
+  user-select: none;
+  overflow: hidden;
+}
+
+.jobsite-loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+  animation: containerFadeIn 0.4s ease-out forwards;
+}
+
+// ==========================================================================
+// Central Brand Emblem & Dual Orbital Spinning Rings
+// ==========================================================================
+.loader-logo-wrapper {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+// Outer Spinning Ring (Electric Blue -> Cyan gradient arc)
+.orbital-ring.ring-outer {
+  position: absolute;
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #0066FF;
+  border-right-color: #00D2FF;
+  border-bottom-color: rgba(0, 102, 255, 0.12);
+  filter: drop-shadow(0 0 10px rgba(0, 102, 255, 0.35));
+  animation: orbitalSpin 1.35s cubic-bezier(0.5, 0.15, 0.35, 0.85) infinite;
+
+  // Glowing micro-satellite on the leading tip
+  .orbital-satellite {
+    position: absolute;
+    top: 7px;
+    right: 20px;
+    width: 7px;
+    height: 7px;
+    background: #00D2FF;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #00D2FF, 0 0 16px rgba(0, 210, 255, 0.8);
+  }
+}
+
+// Inner Middle Ring (Subtle dashed counter-spinning geometry)
+.orbital-ring.ring-middle {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 2px dashed rgba(0, 102, 255, 0.28);
+  animation: orbitalSpinReverse 3.4s linear infinite;
+}
+
+// Subtle Radar Wave Pulse
+.pulse-radar {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 102, 255, 0.2) 0%, rgba(0, 210, 255, 0) 70%);
+  z-index: 1;
+  animation: radarWave 2.2s cubic-bezier(0.2, 0, 0.4, 1) infinite;
+}
+
+// Pure White Circular Shield with Brand Icon
+.logo-circle-shield {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 12px 32px rgba(0, 102, 255, 0.16), 0 3px 8px rgba(11, 21, 48, 0.05);
+  z-index: 2;
+  animation: logoPulse 2.4s ease-in-out infinite;
+
+  .jobsite-loader-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
+  }
+}
+
+// ==========================================================================
+// Keyframes
+// ==========================================================================
+@keyframes containerFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes orbitalSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitalSpinReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes logoPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 12px 32px rgba(0, 102, 255, 0.16), 0 3px 8px rgba(11, 21, 48, 0.05);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 16px 38px rgba(0, 102, 255, 0.26), 0 4px 10px rgba(11, 21, 48, 0.08);
+  }
+}
+
+@keyframes radarWave {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}

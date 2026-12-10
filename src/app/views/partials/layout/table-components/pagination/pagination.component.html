@@ -1,0 +1,48 @@
+<nav class="custom-pagination-wrapper" [class.theme-dark]="theme === 'dark'" [class.theme-light]="theme === 'light'" aria-label="Table navigation" *ngIf="effectiveTotal > 0">
+  <ul class="custom-pagination-list">
+    <!-- Prev Button (hidden on first page by default matching reference style) -->
+    <li *ngIf="showPrevNext && (!hidePrevOnFirstPage || page > 1)" class="page-item prev-item">
+      <button
+        type="button"
+        class="page-btn prev-btn"
+        [disabled]="page <= 1 || disabled"
+        (click)="prevPage()"
+        aria-label="Previous page"
+      >
+        <i class="bx bx-chevron-left mr-1"></i>
+        <span>Prev</span>
+      </button>
+    </li>
+
+    <!-- Page Number Items (1, 2, ...) -->
+    <li *ngFor="let p of pages" class="page-item" [class.active]="p === page" [class.ellipsis]="p === '...'">
+      <ng-container *ngIf="p !== '...'">
+        <button
+          type="button"
+          class="page-btn page-num-btn"
+          [class.active]="p === page"
+          [disabled]="disabled"
+          (click)="setPage(p)"
+          [attr.aria-label]="'Go to page ' + p"
+        >
+          {{ p }}
+        </button>
+      </ng-container>
+      <span *ngIf="p === '...'" class="page-ellipsis">...</span>
+    </li>
+
+    <!-- Next Button (separated to the right matching reference style) -->
+    <li *ngIf="showPrevNext && totalPages > 1" class="page-item next-item">
+      <button
+        type="button"
+        class="page-btn next-btn"
+        [disabled]="page >= totalPages || disabled"
+        (click)="nextPage()"
+        aria-label="Next page"
+      >
+        <span>Next</span>
+        <i class="bx bx-chevron-right ml-1"></i>
+      </button>
+    </li>
+  </ul>
+</nav>

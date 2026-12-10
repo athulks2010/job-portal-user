@@ -1,0 +1,35 @@
+.icon-box-c {
+	margin: 0 auto 4px;
+	width: auto !important;
+	height: auto !important;
+	background: transparent;
+	border: none !important;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	// Same list icons (la-ban / la-trash / la-check), larger in popup
+	i {
+		font-size: 52px !important;
+		line-height: 1 !important;
+	}
+}
+
+.icon-danger,
+.icon-suspend,
+.icon-delete {
+	color: #F90202;
+}
+
+.icon-warning,
+.icon-reinstate {
+	color: #f1b44c;
+}
+
+.icon-info {
+	color: #50a5f1;
+}
+
+.icon-success {
+	color: #43c797;
+}

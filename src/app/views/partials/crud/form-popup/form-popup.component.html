@@ -1,0 +1,36 @@
+<div class="app-form-popup">
+  <div class="app-form-popup__header">
+    <div class="app-form-popup__heading">
+      <h5 class="app-form-popup__title">{{ title }}</h5>
+      <p class="app-form-popup__subtitle" *ngIf="subtitle">{{ subtitle }}</p>
+    </div>
+    <button type="button" class="app-form-popup__close" aria-label="Close" (click)="onCancel()">
+      ×
+    </button>
+  </div>
+
+  <div class="app-form-popup__body">
+    <ng-content></ng-content>
+  </div>
+
+  <div class="app-form-popup__footer">
+    <button
+      type="button"
+      class="theme-btn btn-style-one app-form-popup__btn"
+      (click)="onSubmit()"
+      [disabled]="submitDisabled || saving"
+    >
+      <i class="la" [ngClass]="submitIcon" *ngIf="!saving"></i>
+      <i class="bx bx-loader bx-spin" *ngIf="saving"></i>
+      {{ submitLabel }}
+    </button>
+    <button
+      type="button"
+      class="theme-btn btn-style-three app-form-popup__btn"
+      (click)="onCancel()"
+      [disabled]="saving"
+    >
+      {{ cancelLabel }}
+    </button>
+  </div>
+</div>

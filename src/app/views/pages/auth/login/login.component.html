@@ -1,0 +1,73 @@
+<div class="login-form default-form">
+  <div class="form-inner">
+    <h3>Sign In</h3>
+
+    <form [formGroup]="loginForm">
+
+      <!-- Username / Email Field -->
+      <div class="form-group">
+        <label for="emailInput">Username</label>
+        <input id="emailInput" type="email" autocomplete="username" formControlName="email" placeholder="Username"
+          [ngClass]="{ 'is-invalid': isControlHasError('email') }" />
+        <div *ngIf="isControlHasError('email')" class="field-error">
+          <span *ngIf="isControlHasError('email','required')">
+            <i class="fa fa-exclamation-circle"></i> Username is required
+          </span>
+          <span *ngIf="isControlHasError('email','pattern')">
+            <i class="fa fa-exclamation-circle"></i> Please enter a valid email address
+          </span>
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="passwordInput">Password</label>
+        <div class="password-wrapper">
+          <input id="passwordInput" type="{{passwordType[0]}}" autocomplete="current-password"
+            formControlName="password" placeholder="Password"
+            [ngClass]="{ 'is-invalid': isControlHasError('password') }" />
+          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword(0)"
+            aria-label="Toggle password visibility">
+            <i class="fa fa-{{passwordType[0] === 'text' ? 'eye-slash' : 'eye'}}"></i>
+          </a>
+        </div>
+        <div *ngIf="isControlHasError('password')" class="field-error">
+          <span *ngIf="isControlHasError('password','required')">
+            <i class="fa fa-exclamation-circle"></i> Password is required
+          </span>
+        </div>
+      </div>
+
+      <!-- Remember Me & Forgot Password Row -->
+      <div class="form-group">
+        <div class="field-outer">
+          <label class="remember-wrap" for="remember">
+            <input id="remember" type="checkbox" formControlName="remindMe" />
+            <!-- <span class="custom-checkbox"></span>
+            <span class="remember-text">Remember me</span> -->
+          </label>
+          <a id="forgotPasswordLink" routerLink="/auth/forgot-password" class="pwd">Forgot password?</a>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-group">
+        <button id="signInButton" type="button" class="theme-btn btn-style-one" (click)="onSubmit()"
+          [disabled]="loading">
+          <span *ngIf="!loading">Sign In</span>
+          <span *ngIf="loading" class="loading-state">
+            <i class="bx bx-loader bx-spin"></i>
+          </span>
+        </button>
+      </div>
+
+      <!-- Bottom Signup Link -->
+      <div class="bottom-box">
+        <div class="text">
+          Don't have an account? <a id="signupLink" routerLink="/auth/register">Sign Up</a>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>

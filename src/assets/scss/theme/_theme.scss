@@ -1,0 +1,80 @@
+/* ============================================================
+   KERALA LOCAL JOBS – Global Brand Theme
+   ============================================================
+   ★  SINGLE SOURCE OF TRUTH for all colours and typography.
+   ★  Official Kerala Local Jobs Brand Guidelines (Section 3).
+   ============================================================ */
+
+// ─── Kerala Local Jobs Theme Core Palette ───
+$brand-primary : #0066FF; // Primary Brand Blue
+$brand-primary-dark : #004ACC; // Deep Brand Blue (hover states, active accents)
+$brand-primary-light : #00B4FF; // Cyan Accent (from gradient K icon)
+$brand-primary-accent: #5B8EFF; // Soft Accent Blue
+$brand-primary-pale : #E6F0FF; // Light Blue Tint (badges, pill backgrounds)
+
+// ─── Supporting Neutrals & Semantics ───
+$brand-secondary : #0B1530; // Deep Ink (headings, primary dark typography)
+$brand-success : #0066FF; // Brand Blue (as requested for success feedback)
+$brand-info : #00B4FF; // Cyan Info Blue
+$brand-warning : #F9AB00; // Amber Warning
+$brand-danger : #D93025; // Red Danger / Error
+
+// ─── Structural Tokens ───
+$portal-canvas-bg : #F4F7FF; // Main canvas / table-header background
+$portal-border : #E2E8F0; // Divider and card border
+$portal-input-bg : #F0F4FF; // Form input background
+$portal-text-body : #5A6B8A; // Secondary body paragraph text
+$portal-text-dark : #0B1530; // Deep Ink dark text
+
+// ─── Official Brand Typography Tokens (Global Jost + Malayalam fallback) ───
+$font-family-portal : 'Jost',
+'Noto Sans Malayalam',
+-apple-system,
+BlinkMacSystemFont,
+"Segoe UI",
+Roboto,
+"Helvetica Neue",
+Arial,
+sans-serif;
+$font-family-headings: 'Jost', 'Noto Sans Malayalam', sans-serif;
+
+// ─── Bootstrap / Template Overrides ───
+$primary : $brand-primary;
+$secondary : $brand-secondary;
+$success : $brand-success;
+$info : $brand-info;
+$warning : $brand-warning;
+$danger : $brand-danger;
+
+// ─── CSS Custom Properties (runtime-changeable) ───
+:root {
+  // Brand
+  --brand-primary : #{$brand-primary};
+  --brand-primary-dark : #{$brand-primary-dark};
+  --brand-primary-light : #{$brand-primary-light};
+  --brand-primary-accent : #{$brand-primary-accent};
+  --brand-primary-pale : #{$brand-primary-pale};
+
+  // Semantic Variables
+  --portal-primary: #0066FF;
+  --portal-primary-dark: #004ACC;
+  --portal-primary-light: #E6F0FF;
+  --portal-primary-soft: #E2EAF8;
+  --portal-canvas-bg: #F4F7FF;
+  --portal-border: #E2E8F0;
+  --portal-input-bg: #F0F4FF;
+  --portal-text-dark: #0B1530;
+  --portal-text-muted: #5A6B8A;
+
+  // Typography
+  --font-family-base : #{$font-family-portal};
+  --font-family-headings : #{$font-family-headings};
+
+  // Bootstrap-style aliases
+  --primary : #{$primary};
+  --secondary : #{$secondary};
+  --success : #{$success};
+  --info : #{$info};
+  --warning : #{$warning};
+  --danger : #{$danger};
+}

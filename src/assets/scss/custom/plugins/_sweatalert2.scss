@@ -1,0 +1,93 @@
+
+//
+//  Sweetalert2 - Compact popup design
+//
+
+.swal2-container {
+  .swal2-popup {
+    width: 320px !important;
+    max-width: calc(100vw - 32px) !important;
+    padding: 1.1rem 1rem 1rem !important;
+    border-radius: 10px !important;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Inter', sans-serif !important;
+  }
+
+  .swal2-title {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    color: #0B1530 !important;
+    padding: 0 !important;
+    margin: 0 0 6px !important;
+  }
+
+  .swal2-html-container,
+  .swal2-content {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    color: #5A6B8A !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .swal2-actions {
+    margin: 12px auto 0 !important;
+    gap: 8px !important;
+  }
+
+  .swal2-styled {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    margin: 0 !important;
+
+    &:focus {
+      box-shadow: none;
+    }
+  }
+}
+
+.swal2-icon {
+  width: 42px !important;
+  height: 42px !important;
+  margin: 0 auto 10px !important;
+  border-width: 2px !important;
+
+  .swal2-icon-content {
+    font-size: 22px !important;
+  }
+
+  &.swal2-question {
+    border-color: $info;
+    color: $info;
+  }
+
+  &.swal2-success {
+    [class^=swal2-success-line] {
+      background-color: $success;
+    }
+
+    .swal2-success-ring {
+      border-color: rgba($success, 0.3);
+    }
+  }
+
+  &.swal2-warning {
+    border-color: $warning;
+    color: $warning;
+  }
+}
+
+.swal2-progress-steps {
+  .swal2-progress-step {
+    &.swal2-active-progress-step {
+      background: $primary;
+      &~.swal2-progress-step, &~.swal2-progress-step-line {
+        background: rgba($primary, 0.3);
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<div [hidden]="!message.info" class="alert alert-info text-left mb-4" role="alert">
+    {{message.info}}
+</div>
+
+<div [hidden]="!message.other" class="alert alert-{{type}} text-left mb-4" role="alert">
+    {{message.other}}
+</div>

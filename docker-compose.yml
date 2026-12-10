@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  jobsite-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    container_name: jobsite-frontend-frontend
+    restart: unless-stopped
+    networks:
+      - jobsite-network
+    # Uncomment and configure if you have environment variables
+    # environment:
+    #   - NODE_ENV=production
+    #   - API_URL=http://backend:8080
+
+  # Uncomment and configure if you have a backend service
+  # backend:
+  #   image: your-backend-image:latest
+  #   ports:
+  #     - "8080:8080"
+  #   container_name: jobsite-frontend-backend
+  #   restart: unless-stopped
+  #   networks:
+  #     - jobsite-network
+  #   environment:
+  #     - DATABASE_URL=postgresql://user:password@db:5432/jobsite_db
+
+  # Uncomment and configure if you need a database
+  # db:
+  #   image: postgres:15-alpine
+  #   container_name: jobsite-frontend-db
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: jobsite_db
+  #     POSTGRES_USER: user
+  #     POSTGRES_PASSWORD: password
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - jobsite-network
+  #   ports:
+  #     - "5432:5432"
+
+networks:
+  jobsite-network:
+    driver: bridge
+
+# Uncomment if using database
+# volumes:
+#   postgres_data:
+

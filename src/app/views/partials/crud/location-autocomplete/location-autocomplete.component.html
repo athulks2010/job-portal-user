@@ -1,0 +1,61 @@
+<div class="loc-autocomplete">
+  <div class="loc-input-wrap">
+    <i class="la la-map-marker loc-input-icon"></i>
+    <input
+      type="text"
+      class="form-control loc-input"
+      [value]="query"
+      (input)="onInputChange($any($event.target).value)"
+      (focus)="onFocus()"
+      [placeholder]="placeholder"
+      autocomplete="off"
+    />
+    <span class="loc-spinner" *ngIf="loading">
+      <i class="bx bx-loader-circle bx-spin"></i>
+    </span>
+  </div>
+
+  <div class="loc-dropdown" *ngIf="isOpen">
+    <div class="loc-state loc-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div
+      class="loc-state"
+      *ngIf="!errorMessage && !loading && cityMatches.length === 0 && localityMatches.length === 0"
+    >
+      No matching locations found.
+    </div>
+
+    <div class="loc-group" *ngIf="cityMatches.length > 0">
+      <div class="loc-group-header">Cities</div>
+      <button
+        type="button"
+        class="loc-option"
+        *ngFor="let city of cityMatches"
+        (click)="selectCity(city)"
+      >
+        <span class="loc-option-title">{{ city.cityName }}</span>
+        <span class="loc-option-tag">City</span>
+      </button>
+    </div>
+
+    <div class="loc-group" *ngIf="localityMatches.length > 0">
+      <div class="loc-group-header">Localities &amp; Tech Parks</div>
+      <button
+        type="button"
+        class="loc-option"
+        *ngFor="let loc of localityMatches"
+        (click)="selectLocality(loc)"
+      >
+        <div class="loc-option-main">
+          <span class="loc-option-title">{{ loc.name }}</span>
+          <span class="loc-option-sub">
+            {{ loc.cityName }}<ng-container *ngIf="loc.pincode"> - {{ loc.pincode }}</ng-container>
+          </span>
+        </div>
+        <span class="loc-hub-badge" *ngIf="loc.isPopularHub">Tech Hub</span>
+      </button>
+    </div>
+  </div>
+</div>

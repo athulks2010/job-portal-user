@@ -1,0 +1,1 @@
+export { SettingsService } from './_services/settings.service';

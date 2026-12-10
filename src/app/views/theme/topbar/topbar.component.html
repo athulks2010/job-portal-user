@@ -1,0 +1,154 @@
+<ngb-progressbar class="app-loading-bar" *ngIf="(loader.progress$ | async) > 0" [value]="loader.progress$ | async"
+  height="2px" type="primary">
+</ngb-progressbar>
+
+<!-- Main Header -->
+<header class="main-header" [class.fixed-header]="isScrolled || !isHomeRoute">
+  <!-- Main box -->
+  <div class="main-box">
+    <!-- Nav Outer -->
+    <div class="nav-outer">
+      <div class="logo-box">
+        <div class="logo">
+          <a routerLink="/" title="Kerala Local Jobs">
+            <img src="assets/images/branding/kerala-local-jobs-logo.png" alt="Kerala Local Jobs"
+              class="portal-brand-logo" />
+          </a>
+        </div>
+      </div>
+
+      <nav class="nav main-menu">
+        <ul class="navigation" id="navbar">
+          <!-- <li class="current dropdown">
+            <span>Home</span>
+            <ul>
+              <li class="current"><a routerLink="/">Home Page 01</a></li>
+              <li><a routerLink="/">Home Page 02</a></li>
+              <li><a routerLink="/">Home Page 03</a></li>
+            </ul>
+          </li> -->
+
+          <li routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }">
+            <a routerLink="/">Home</a>
+          </li>
+
+          <li routerLinkActive="current">
+            <a routerLink="/find-jobs">Find Jobs</a>
+          </li>
+
+          <li class="dropdown">
+            <span>Employers</span>
+            <ul>
+              <li><a routerLink="/">Employers List</a></li>
+              <li><a routerLink="/">Company Profiles</a></li>
+              <li><a routerLink="/auth/login">Employers Dashboard</a></li>
+            </ul>
+          </li>
+
+          <li class="dropdown">
+            <span>Candidates</span>
+            <ul>
+              <li><a routerLink="/">Browse Candidates</a></li>
+              <li><a routerLink="/auth/login">Candidate Profile</a></li>
+              <li><a routerLink="/auth/login">Candidates Dashboard</a></li>
+            </ul>
+          </li>
+
+          <li class="dropdown">
+            <span>Blog</span>
+            <ul>
+              <li><a routerLink="/">Career Tips</a></li>
+              <li><a routerLink="/">Interview Guides</a></li>
+              <li><a routerLink="/">Local Hiring News</a></li>
+            </ul>
+          </li>
+
+          <li class="dropdown">
+            <span>Pages</span>
+            <ul>
+              <li><a routerLink="/">About</a></li>
+              <li><a routerLink="/">Pricing</a></li>
+              <li><a routerLink="/">FAQ's</a></li>
+              <li><a routerLink="/">Terms</a></li>
+              <li><a routerLink="/">Contact</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="outer-box">
+      <a routerLink="/auth/register" class="upload-cv">Upload your CV</a>
+
+      <div class="btn-box" *ngIf="!isLoggedIn; else loggedInBox">
+        <a routerLink="/auth/login" class="theme-btn btn-style-three call-modal">
+          Login / Register
+        </a>
+        <a routerLink="/auth/register" class="theme-btn btn-style-one">
+          Job Post
+        </a>
+      </div>
+
+      <ng-template #loggedInBox>
+        <div class="d-flex align-items-center ml-3">
+          <app-notifications></app-notifications>
+          <app-profile></app-profile>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Mobile Header -->
+  <div class="mobile-header">
+    <div class="logo">
+      <a routerLink="/" title="Kerala Local Jobs">
+        <img src="assets/images/branding/kerala-local-jobs-logo.png" alt="Kerala Local Jobs"
+          class="portal-brand-logo-sm" />
+      </a>
+    </div>
+
+    <div class="nav-outer clearfix">
+      <div class="outer-box">
+        <div class="login-box">
+          <a routerLink="/auth/login" aria-label="Login">
+            <span class="la la-user"></span>
+          </a>
+        </div>
+        <button type="button" class="mobile-nav-toggler" (click)="toggleMobileDrawer()" aria-label="Toggle navigation">
+          <span class="superio-hamburger">
+            <span class="line-1"></span>
+            <span class="line-2"></span>
+            <span class="line-3"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div class="portal-mobile-drawer" *ngIf="mobileDrawerOpen">
+    <div class="drawer-backdrop" (click)="closeMobileDrawer()"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <img src="assets/images/branding/kerala-local-jobs-logo.png" alt="Kerala Local Jobs"
+          class="portal-brand-logo-sm" />
+        <button type="button" class="drawer-close" (click)="closeMobileDrawer()" aria-label="Close">
+          <i class="la la-times"></i>
+        </button>
+      </div>
+      <ul class="drawer-links">
+        <li><a routerLink="/" (click)="closeMobileDrawer()">Home</a></li>
+        <li><a routerLink="/find-jobs" (click)="closeMobileDrawer()">Find Jobs</a></li>
+        <li><a routerLink="/" (click)="closeMobileDrawer()">Employers</a></li>
+        <li><a routerLink="/" (click)="closeMobileDrawer()">Candidates</a></li>
+        <li><a routerLink="/" (click)="closeMobileDrawer()">Blog</a></li>
+        <li><a routerLink="/auth/login" (click)="closeMobileDrawer()">Login / Register</a></li>
+      </ul>
+      <div class="drawer-cta">
+        <a routerLink="/auth/register" class="theme-btn btn-style-one btn-block" (click)="closeMobileDrawer()">
+          Job Post
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

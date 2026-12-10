@@ -1,0 +1,49 @@
+.filter-collection-container {
+  display: flex;
+  overflow-x: auto;
+
+  .filter-collection {
+    flex-shrink: 0;
+    background-color: #EEF6F9;
+    border-radius: 50px;
+    padding: 8px 8px;
+    margin-right: 10px;
+    margin-top: 10px !important;
+    display: inline-flex;
+
+    .title {
+      font-size: 12px;
+      line-height: 22px;
+      color: #696969;
+      font-weight: 500;
+    }
+
+    .filter-item {
+      margin-left: 5px;
+      display: block;
+      background-color: #003466;
+      padding: 2px 5px;
+      border-radius: 3px;
+      height: 22px;
+
+      p {
+        font-size: 12px;
+        line-height: 12px;
+        color: #fff;
+        display: inline-block;
+        margin-bottom: 0px;
+        margin-top: 0px;
+      }
+
+      i {
+        font-size: 13px;
+        color: #fff;
+        margin-left: 3px;
+        display: inline-block;
+        margin-bottom: 0px;
+        margin-top: 0px;
+        cursor: pointer;
+      }
+    }
+  }
+}

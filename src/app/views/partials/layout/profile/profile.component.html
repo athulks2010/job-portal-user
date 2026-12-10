@@ -1,0 +1,66 @@
+<div class="dropdown d-inline-block jobsite-profile-dropdown" ngbDropdown *ngIf="user$ | async as _user">
+  <button
+    type="button"
+    class="btn header-item noti-icon profile-trigger-btn"
+    ngbDropdownToggle
+    id="page-header-user-dropdown"
+    title="My Account"
+    aria-label="User Account Menu"
+  >
+    <!-- Single Clean User Outline Icon (No background, No blue shade) -->
+    <i class="la la-user profile-single-icon"></i>
+  </button>
+
+  <!-- Modern Portal-Styled Dropdown Menu -->
+  <div class="dropdown-menu dropdown-menu-right profile-dropdown-panel shadow-lg" ngbDropdownMenu>
+    <!-- Dropdown Header Card -->
+    <div class="dropdown-header-card">
+      <div class="d-flex align-items-center">
+        <div class="profile-avatar-wrapper lg mr-3">
+          <img
+            *ngIf="_user?.profileImage?.imageUrl"
+            class="profile-avatar-img"
+            [src]="_user?.profileImage?.imageUrl"
+            alt="{{ _user?.name }}"
+          />
+          <div *ngIf="!_user?.profileImage?.imageUrl" class="profile-avatar-initial lg">
+            {{ getInitial(_user?.name) }}
+          </div>
+        </div>
+        <div class="dropdown-user-info">
+          <h6 class="dropdown-user-name mb-1">{{ _user.name ? (_user.name | titlecase) : 'Ameen' }}</h6>
+          <span class="dropdown-user-email text-muted font-size-12 d-block mb-1">{{ _user.email || 'admin@jobsite.com' }}</span>
+          <span class="dropdown-badge-role">{{ (_user.role?.name | titlecase) || 'Super Admin' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown-body-links">
+      <a id="profileLink" class="dropdown-item profile-menu-item" routerLink="/profile" routerLinkActive="active">
+        <i class="la la-user-tie"></i>
+        <span>My Profile</span>
+      </a>
+
+      <!-- Lock Screen Option (Commented out as requested)
+      <a id="lockScreenLink" class="dropdown-item profile-menu-item" href="javascript:void(0);" (click)="lockScreen()">
+        <i class="la la-lock"></i>
+        <span>Lock Screen</span>
+      </a>
+      -->
+
+      <ng-template ngxPermissionsOnly="accountSettings">
+        <a class="dropdown-item profile-menu-item" routerLink="/account-settings">
+          <i class="la la-cog"></i>
+          <span>Platform Settings</span>
+        </a>
+      </ng-template>
+
+      <div class="dropdown-divider my-2"></div>
+
+      <a id="logoutLink" class="dropdown-item profile-menu-item logout-item" href="javascript:void(0);" (click)="logout()">
+        <i class="la la-sign-out"></i>
+        <span>Sign Out</span>
+      </a>
+    </div>
+  </div>
+</div>

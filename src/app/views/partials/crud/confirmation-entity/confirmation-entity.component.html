@@ -1,0 +1,36 @@
+<div class="modal-header border-bottom-0 mb-0 pb-0">
+  <button id="closeDialogButton" type="button" class="close" aria-hidden="true" (click)="onCancel()">×</button>
+</div>
+<div class="modal-body p-4 pt-0 text-center">
+  <div class="icon-box-c icon-{{data.type}}">
+    <i class="la {{getIcon(data.type)}}"></i>
+  </div>
+  <h5 class="modal-title font-size-16 mt-2 mb-1 text-dark text-center">{{data.title}}</h5>
+  <p class="font-size-4 text-dark text-center">{{data.description}}</p>
+  <div class="form-group text-left mt-3" *ngIf="data.reason">
+    <label for="reasonInput" class="font-size-13 font-weight-500">
+      {{ data.reason.label || 'Reason' }}
+      <span class="text-danger" *ngIf="data.reason.required">*</span>
+    </label>
+    <textarea id="reasonInput" name="reason" class="form-control" rows="3"
+      [(ngModel)]="reason"
+      [maxlength]="data.reason.maxLength || 500"
+      [placeholder]="data.reason.placeholder || ''"
+      [class.is-invalid]="touched && reasonInvalid"></textarea>
+    <small class="text-danger" *ngIf="touched && reasonInvalid">A reason is required.</small>
+    <small class="text-muted float-right">{{ reason.length }}/{{ data.reason.maxLength || 500 }}</small>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <div class="col-md-12 text-center">
+        <button id="cancelButton" type="button" class="theme-btn btn-style-three w-sm" (click)="onCancel()">
+          {{data.cancelButton}}
+        </button>
+        <button id="confirmButton" *ngIf="data.confirmButton" type="button" class="theme-btn btn-style-one w-sm ml-3" (click)="onConfirm()" [disabled]="viewLoading">
+          {{data.confirmButton}}
+          <i *ngIf="viewLoading" class="bx bx-loader bx-spin"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

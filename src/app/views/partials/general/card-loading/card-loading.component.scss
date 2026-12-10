@@ -1,0 +1,59 @@
+.jobsite-card-loader-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.card-loader-spinner {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .spinner-ring {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 2.5px solid #E2E8F0;
+    border-top-color: #0066FF;
+    border-right-color: #00D2FF;
+    filter: drop-shadow(0 0 6px rgba(0, 102, 255, 0.28));
+    animation: spinCard 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+  }
+
+  .spinner-core {
+    width: 36px;
+    height: 36px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.12), 0 1px 3px rgba(11, 21, 48, 0.04);
+
+    .card-logo-icon {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+  }
+}
+
+.card-loader-text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: #5A6B8A;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+@keyframes spinCard {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

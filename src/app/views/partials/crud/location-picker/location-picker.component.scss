@@ -1,0 +1,103 @@
+.form-group {
+  label {
+    font-size: 13px;
+  }
+
+  .invalid-feedbacks {
+    font-size: 10px;
+    position: absolute;
+    bottom: -16px;
+    color: #F90202;
+  }
+}
+
+.custom-class-drop {
+  z-index: 9999 !important;
+  background-color: red !important;
+}
+
+
+.map-container {
+  position: relative !important;
+  width: 100%;
+  height: 450px;
+  background: #f7f7f7;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
+
+  .disable-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    z-index: 11;
+  }
+
+  .search-box {
+    position: absolute;
+    width: 90%;
+    top: 10px;
+    z-index: 10;
+    left: 10px;
+    border-radius: 3px;
+    padding-right: 10px;
+    height: 100px;
+
+    input {
+      color: #0f1314;
+      border-radius: 5px;
+      background-color: #fff;
+      border: none;
+      width: 100%;
+      font-size: 14px;
+      height: 40px;
+      padding-left: 15px;
+      padding-right: 15px;
+      border-radius: 3px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+
+      &:focus {
+        border: none !important;
+      }
+    }
+
+    .auto-complete-prediction {
+      background-color: #fff;
+      box-shadow: 0px 0px 5px 2px rgba(0, 0, 0, 0.1);
+      position: absolute;
+      z-index: 9999;
+      width: 100%;
+      //display: none;
+
+      .auto-complete-prediction-item {
+        cursor: pointer;
+        padding: 4px 6px;
+        border-bottom: 1px solid #ccc;
+        font-size: 11px;
+
+        &::hover {
+          background-color: #f7f7f7;
+        }
+      }
+    }
+
+    mat-icon {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 20px;
+      line-height: 20px;
+      width: 20px;
+      height: 20px;
+      color: #959cb6 !important;
+    }
+  }
+
+  google-map {
+    height: 100%;
+    width: 100%;
+  }
+}

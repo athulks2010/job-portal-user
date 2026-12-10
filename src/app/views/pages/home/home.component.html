@@ -1,0 +1,414 @@
+<div class="page-wrapper">
+  <!-- Banner Section -->
+  <section
+    class="banner-section"
+    (mousemove)="onBannerMouseMove($event)"
+    (mouseleave)="onBannerMouseLeave()">
+    <div class="auto-container">
+      <div class="row align-items-center">
+        <div class="content-column col-lg-7 col-md-12 col-sm-12">
+          <div class="inner-column">
+            <div class="title-box">
+              <h3>There Are <span class="colored">93,178</span> Postings Here <br />For you!</h3>
+              <div class="text">Find Jobs, Employment &amp; Career Opportunities</div>
+            </div>
+
+            <!-- Job Search Form -->
+            <div class="job-search-form">
+              <form (ngSubmit)="onSearch()">
+                <div class="row no-gutters align-items-center">
+                  <div class="form-group col-lg-5 col-md-12 col-sm-12">
+                    <span class="icon flaticon-search-1"></span>
+                    <input
+                      type="text"
+                      name="keyword"
+                      [(ngModel)]="searchKeyword"
+                      placeholder="Job title, keywords, or company"
+                    />
+                  </div>
+                  <div class="form-group col-lg-4 col-md-12 col-sm-12 location">
+                    <span class="icon flaticon-map-locator"></span>
+                    <input
+                      type="text"
+                      name="location"
+                      [(ngModel)]="searchLocation"
+                      placeholder="City or postcode"
+                    />
+                  </div>
+                  <div class="form-group col-lg-3 col-md-12 col-sm-12 btn-box">
+                    <button type="submit" class="theme-btn btn-style-one">
+                      <span class="btn-title">Find Jobs</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Popular Search -->
+            <div class="popular-searches">
+              <span class="title">Popular Searches : </span>
+              <ng-container *ngFor="let tag of popularSearches; let last = last">
+                <a href="javascript:void(0);" (click)="selectPopular(tag)">{{ tag }}</a><span *ngIf="!last">, </span>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <div class="image-column col-lg-5 col-md-12">
+          <div class="image-box">
+            <!-- Subtle Radial Rings Background -->
+            <div class="hero-orbit-bg" aria-hidden="true">
+              <span class="orbit-ring ring-outer"></span>
+              <span class="orbit-ring ring-inner"></span>
+              <span class="orbit-dot dot-1"></span>
+              <span class="orbit-dot dot-2"></span>
+            </div>
+
+            <figure class="main-image" *ngIf="!heroImgError">
+              <img
+                src="assets/background/banner-img-1.png"
+                alt="Find local jobs"
+                (error)="heroImgError = true"
+              />
+            </figure>
+
+            <!-- Fallback Visual if image fails to load -->
+            <div class="hero-visual-frame" *ngIf="heroImgError">
+              <div class="hero-visual-badge">
+                <i class="flaticon-briefcase"></i>
+                <span>Verified Local Jobs</span>
+              </div>
+            </div>
+
+            <!-- Info Block One -->
+            <div class="info_block" [style.transform]="getParallaxTransform(1.4)">
+              <span class="icon flaticon-email-3"></span>
+              <p>Work Inquiry From <br />Ali Tufan</p>
+            </div>
+
+            <!-- Info Block Two -->
+            <div class="info_block_two" [style.transform]="getParallaxTransform(0.9)">
+              <p>10k+ Candidates</p>
+              <div class="candidate-avatars">
+                <span>A</span><span>B</span><span>C</span><span>D</span><span class="more">+</span>
+              </div>
+            </div>
+
+            <!-- Info Block Three -->
+            <div class="info_block_three" [style.transform]="getParallaxTransform(1.8)">
+              <span class="icon flaticon-briefcase"></span>
+              <div>
+                <p>Creative Agency</p>
+                <span class="sub-text">Startup</span>
+              </div>
+              <span class="right_icon la la-check"></span>
+            </div>
+
+            <!-- Info Block Four -->
+            <div class="info_block_four" [style.transform]="getParallaxTransform(1.5)">
+              <span class="icon flaticon-file"></span>
+              <div class="inner">
+                <p>Upload Your CV</p>
+                <span class="sub-text">It only takes a few seconds</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Banner Section -->
+
+  <!-- Job Categories -->
+  <section class="job-categories">
+    <div class="auto-container">
+      <div class="sec-title text-center">
+        <h2>Popular Job Categories</h2>
+        <div class="text">2020 jobs live - 293 added today.</div>
+      </div>
+
+      <div class="row">
+        <div class="category-block col-lg-4 col-md-6 col-sm-12" *ngFor="let cat of categories">
+          <div
+            class="inner-box"
+            [class.active-cat]="selectedCategory === cat.name"
+            (click)="selectCategory(cat.name)"
+            role="button"
+            tabindex="0"
+          >
+            <div class="content">
+              <span class="icon" [ngClass]="cat.icon"></span>
+              <h4><a href="javascript:void(0);">{{ cat.name }}</a></h4>
+              <p>{{ cat.positionsText }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Job Categories -->
+
+  <!-- Job Section -->
+  <section class="job-section">
+    <div class="auto-container">
+      <div class="sec-title text-center">
+        <h2>Featured Jobs</h2>
+        <div class="text">Know your worth and find the job that qualify your life</div>
+      </div>
+
+      <div class="row" *ngIf="filteredJobs.length > 0; else emptyJobsTpl">
+        <div class="job-block col-lg-6 col-md-12 col-sm-12" *ngFor="let job of filteredJobs">
+          <div class="inner-box">
+            <div class="content">
+              <span class="company-logo" [style.background]="job.logoColor">
+                {{ job.companyInitials }}
+              </span>
+              <h4><a routerLink="/auth/login">{{ job.title }}</a></h4>
+              <ul class="job-info">
+                <li><span class="icon flaticon-briefcase"></span> {{ job.company }}</li>
+                <li><span class="icon flaticon-map-locator"></span> {{ job.location }}</li>
+                <li><span class="icon flaticon-clock-3"></span> {{ job.postedAgo }}</li>
+                <li><span class="icon flaticon-money"></span> {{ job.salary }}</li>
+              </ul>
+              <ul class="job-other-info">
+                <li class="time">{{ job.type }}</li>
+                <li class="privacy">{{ job.privacy }}</li>
+                <li class="required">{{ job.urgency }}</li>
+              </ul>
+              <button
+                type="button"
+                class="bookmark-btn"
+                [class.bookmarked]="job.bookmarked"
+                (click)="toggleBookmark(job)"
+                aria-label="Bookmark job"
+              >
+                <span class="flaticon-bookmark"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #emptyJobsTpl>
+        <div class="text-center py-4">
+          <p class="mb-3">No matching jobs found for your filter.</p>
+          <button type="button" class="theme-btn btn-style-three" (click)="resetFilters()">
+            Reset Filters
+          </button>
+        </div>
+      </ng-template>
+
+      <div class="btn-box">
+        <a routerLink="/auth/login" class="theme-btn btn-style-one bg-blue">
+          <span class="btn-title">Load More Listing</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <!-- End Job Section -->
+
+  <!-- Testimonial Section -->
+  <section class="testimonial-section">
+    <div class="auto-container">
+      <div class="sec-title text-center">
+        <h2>Testimonials From Our Customers</h2>
+        <div class="text">Lorem ipsum dolor sit amet elit, sed do eiusmod tempor</div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-4 col-md-6 col-sm-12 mb-4" *ngFor="let item of testimonials">
+          <div class="testimonial-block">
+            <div class="inner-box">
+              <h4 class="title">{{ item.title }}</h4>
+              <div class="text">{{ item.text }}</div>
+              <div class="info-box">
+                <div class="thumb">{{ item.initials }}</div>
+                <h4 class="name">{{ item.name }}</h4>
+                <span class="designation">{{ item.designation }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Testimonial Section -->
+
+  <!-- Clients Section -->
+  <section class="clients-section">
+    <div class="sponsors-outer">
+      <ul class="sponsors-list">
+        <li class="slide-item" *ngFor="let client of clients">
+          <span class="client-pill">{{ client }}</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+  <!-- End Clients Section -->
+
+  <!-- About Section -->
+  <section class="about-section">
+    <div class="auto-container">
+      <div class="row align-items-center">
+        <!-- Content Column -->
+        <div class="content-column col-lg-6 col-md-12 col-sm-12 order-2">
+          <div class="inner-column">
+            <div class="sec-title">
+              <h2>Millions of Jobs. Find the one that suits you.</h2>
+              <div class="text">
+                Search all the open positions on the web. Get your own personalized salary estimate.
+                Read reviews on over 600,000 companies worldwide.
+              </div>
+            </div>
+            <ul class="list-style-one">
+              <li>Bring to the table win-win survival</li>
+              <li>Capitalize on low hanging fruit to identify</li>
+              <li>But I must explain to you how all this</li>
+            </ul>
+            <a routerLink="/auth/register" class="theme-btn btn-style-one bg-blue">
+              <span class="btn-title">Get Started</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Image Column -->
+        <div class="image-column col-lg-6 col-md-12 col-sm-12">
+          <div class="about-visual-card">
+            <div class="about-visual-inner">
+              <i class="flaticon-briefcase"></i>
+              <h4>Trusted by Leading Employers</h4>
+              <p>Connect with verified companies across Kerala</p>
+            </div>
+          </div>
+
+          <!-- Count Employers -->
+          <div class="count-employers">
+            <div class="check-box"><span class="la la-check"></span></div>
+            <span class="title">300k+ Employers</span>
+            <div class="employer-dots">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fun Fact Section -->
+      <div class="fun-fact-section">
+        <div class="row">
+          <div class="counter-column col-lg-4 col-md-4 col-sm-12">
+            <div class="count-box">4M</div>
+            <h4 class="counter-title">4 million daily active users</h4>
+          </div>
+          <div class="counter-column col-lg-4 col-md-4 col-sm-12">
+            <div class="count-box">12k</div>
+            <h4 class="counter-title">Over 12k open job positions</h4>
+          </div>
+          <div class="counter-column col-lg-4 col-md-4 col-sm-12">
+            <div class="count-box">20M</div>
+            <h4 class="counter-title">Over 20 million stories shared</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End About Section -->
+
+  <!-- News Section -->
+  <section class="news-section">
+    <div class="auto-container">
+      <div class="sec-title text-center">
+        <h2>Recent News Articles</h2>
+        <div class="text">Fresh job related news content posted each day.</div>
+      </div>
+
+      <div class="row">
+        <div class="news-block col-lg-4 col-md-6 col-sm-12" *ngFor="let article of newsArticles">
+          <div class="inner-box">
+            <div class="image-box">
+              <div class="news-thumb-placeholder">
+                <i class="la la-newspaper"></i>
+              </div>
+            </div>
+            <div class="lower-content">
+              <ul class="post-meta">
+                <li><a href="javascript:void(0);">{{ article.date }}</a></li>
+                <li><a href="javascript:void(0);">{{ article.comments }}</a></li>
+              </ul>
+              <h3><a href="javascript:void(0);">{{ article.title }}</a></h3>
+              <p class="text">{{ article.excerpt }}</p>
+              <a href="javascript:void(0);" class="read-more">
+                Read More <i class="la la-angle-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End News Section -->
+
+  <!-- App Section -->
+  <section class="app-section">
+    <div class="auto-container">
+      <div class="row align-items-center">
+        <div class="image-column col-lg-6 col-md-12 col-sm-12">
+          <div class="app-mockup-card">
+            <i class="la la-mobile"></i>
+            <span>Kerala Local Jobs Mobile</span>
+          </div>
+        </div>
+
+        <div class="content-column col-lg-6 col-md-12 col-sm-12">
+          <div class="inner-column">
+            <div class="sec-title">
+              <span class="sub-title">DOWNLOAD &amp; ENJOY</span>
+              <h2>Get the Kerala Local<br />Jobs Search App</h2>
+              <div class="text">
+                Search through thousands of local jobs and find the right fit.<br />
+                Simply tap to apply.
+              </div>
+            </div>
+            <div class="download-btn">
+              <a href="javascript:void(0);" class="store-badge">
+                <i class="fab fa-apple"></i>
+                <div>
+                  <small>Download on the</small>
+                  <strong>App Store</strong>
+                </div>
+              </a>
+              <a href="javascript:void(0);" class="store-badge">
+                <i class="fab fa-google-play"></i>
+                <div>
+                  <small>Get it on</small>
+                  <strong>Google Play</strong>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End App Section -->
+
+  <!-- Call To Action -->
+  <section class="call-to-action pb-5">
+    <div class="auto-container">
+      <div class="outer-box">
+        <div class="content-column">
+          <div class="sec-title">
+            <h2>Recruiting?</h2>
+            <div class="text">
+              Advertise your jobs to thousands of local users and search<br />
+              verified candidates in our database.
+            </div>
+            <a routerLink="/auth/register" class="theme-btn btn-style-one bg-blue">
+              <span class="btn-title">Start Recruiting Now</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Call To Action -->
+</div>

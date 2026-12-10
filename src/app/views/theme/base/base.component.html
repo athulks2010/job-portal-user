@@ -1,0 +1,12 @@
+<div id="layout-wrapper" class="user-portal-wrapper">
+  <app-topbar
+    (settingsButtonClicked)="onSettingsButtonClicked()"
+    (mobileMenuButtonClicked)="onToggleMobileMenu()">
+  </app-topbar>
+
+  <main class="user-main-content" [class.inner-page-content]="!isHomeRoute">
+    <router-outlet></router-outlet>
+  </main>
+
+  <app-footer></app-footer>
+</div>
