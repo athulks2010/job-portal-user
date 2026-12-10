@@ -203,7 +203,7 @@ export class HomeComponent implements OnInit {
     if (this.searchLocation.trim()) {
       queryParams.location = this.searchLocation.trim();
     }
-    this.router.navigate(['/find-jobs'], { queryParams });
+    this.router.navigate(['/jobs'], { queryParams });
   }
 
   selectPopular(tag: string): void {

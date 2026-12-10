@@ -23,7 +23,7 @@ const routes: Routes = [
           import('./views/pages/home/home.module').then(m => m.HomeModule)
       },
       {
-        path: 'find-jobs',
+        path: 'jobs',
         loadChildren: () =>
           import('./views/pages/find-job/find-job.module').then(m => m.FindJobModule)
       }
@@ -44,4 +44,4 @@ const routes: Routes = [
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule]
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }
