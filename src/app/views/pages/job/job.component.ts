@@ -29,11 +29,11 @@ export interface JobListingItem {
 }
 
 @Component({
-  selector: 'app-find-job',
-  templateUrl: './find-job.component.html',
-  styleUrls: ['./find-job.component.scss']
+  selector: 'app-job',
+  templateUrl: './job.component.html',
+  styleUrls: ['./job.component.scss']
 })
-export class FindJobComponent implements OnInit, OnDestroy {
+export class JobComponent implements OnInit, OnDestroy {
   @ViewChild('listingTop') listingTop?: ElementRef<HTMLElement>;
   keyword = '';
   location = '';

@@ -2,13 +2,13 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
-import { FindJobComponent } from './find-job.component';
+import { JobComponent } from './job.component';
 import { JobDetailViewComponent } from './job-detail-view/job-detail-view.component';
 
 const routes: Routes = [
   {
     path: '',
-    component: FindJobComponent
+    component: JobComponent
   },
   {
     path: 'detail/:id',
@@ -22,7 +22,7 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [
-    FindJobComponent,
+    JobComponent,
     JobDetailViewComponent
   ],
   imports: [
@@ -31,4 +31,4 @@ const routes: Routes = [
     RouterModule.forChild(routes)
   ]
 })
-export class FindJobModule { }
+export class JobModule { }

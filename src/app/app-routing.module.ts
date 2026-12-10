@@ -25,7 +25,7 @@ const routes: Routes = [
       {
         path: 'jobs',
         loadChildren: () =>
-          import('./views/pages/find-job/find-job.module').then(m => m.FindJobModule)
+          import('./views/pages/job/job.module').then(m => m.JobModule)
       }
     ]
   },
