@@ -7,9 +7,9 @@
 @import "~@ng-select/ng-select/themes/default.theme.css";
 
 body {
-  background-color: #ffffff;
-  font-family: 'Jost', 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Inter', sans-serif;
-  color: #363636;
+  background-color: var(--portal-surface);
+  font-family: var(--font-family-base);
+  color: var(--portal-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -639,11 +639,11 @@ ngb-modal-window,
    ========================================================================== */
 
 h1, .h1 {
-  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-family: var(--font-family-headings);
   font-size: 50px;
   line-height: 1.2em;
   font-weight: 500;
-  color: #202124;
+  color: var(--portal-heading);
 
   @media (max-width: 1366px) {
     font-size: 40px;
@@ -655,11 +655,11 @@ h1, .h1 {
 }
 
 h2, .h2 {
-  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-family: var(--font-family-headings);
   font-size: 30px;
   line-height: 1.2em;
   font-weight: 500;
-  color: #202124;
+  color: var(--portal-heading);
 
   @media (max-width: 767.98px) {
     font-size: 24px;
@@ -667,52 +667,52 @@ h2, .h2 {
 }
 
 h3, .h3 {
-  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-family: var(--font-family-headings);
   font-size: 26px;
   line-height: 1.3em;
   font-weight: 500;
-  color: #202124;
+  color: var(--portal-heading);
 }
 
 h4, .h4 {
-  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-family: var(--font-family-headings);
   font-size: 18px;
   line-height: 24px;
   font-weight: 500;
-  color: #202124;
+  color: var(--portal-heading);
 }
 
 h5, .h5 {
-  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-family: var(--font-family-headings);
   font-size: 16px;
   line-height: 22px;
   font-weight: 500;
-  color: #202124;
+  color: var(--portal-heading);
 }
 
 h6, .h6 {
-  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-family: var(--font-family-headings);
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  color: #202124;
+  color: var(--portal-heading);
 }
 
 // Body text in Regular 400
 body {
-  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-family: var(--font-family-base);
   font-size: 16px;
   line-height: 28px;
   font-weight: 400;
-  color: #363636;
+  color: var(--portal-body);
 }
 
 p, .text, .body-text {
-  font-family: 'Jost', 'Noto Sans Malayalam', sans-serif;
+  font-family: var(--font-family-base);
   font-size: 15px;
   line-height: 24px;
   font-weight: 400;
-  color: #696969;
+  color: var(--portal-muted);
 }
 
 // Buttons in Regular 400, size 15px

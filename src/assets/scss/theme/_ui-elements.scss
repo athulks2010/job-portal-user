@@ -26,7 +26,7 @@
   min-width: 300px;
   overflow: hidden;
   z-index: 1;
-  background-color: #ffffff;
+  background-color: var(--portal-surface);
   transition: all 300ms ease;
 }
 
@@ -53,7 +53,7 @@ a {
 p,
 .text {
   font-size: 15px;
-  color: #696969;
+  color: var(--portal-muted);
   line-height: 24px;
   font-weight: 400;
   margin: 0;
@@ -61,16 +61,16 @@ p,
 
 .body-color,
 .text-color {
-  color: #696969;
+  color: var(--portal-muted);
 }
 
 .dark-color,
 .heading-color {
-  color: #202124 !important;
+  color: var(--portal-heading) !important;
 }
 
 .theme-color {
-  color: var(--portal-primary, #1967D2);
+  color: var(--portal-primary);
 }
 
 // ─── Font Size & Weight Utilities ───
@@ -348,7 +348,7 @@ p,
     display: block;
     font-size: 18px;
     line-height: 24px;
-    color: #1967D2;
+    color: var(--portal-primary);
     font-weight: 500;
     margin-bottom: 10px;
   }
@@ -358,7 +358,7 @@ p,
     display: block;
     font-size: 30px !important;
     line-height: 1.2em !important;
-    color: #202124;
+    color: var(--portal-heading);
     font-weight: 500 !important;
   }
 
@@ -367,14 +367,14 @@ p,
     margin-top: 15px;
     font-size: 15px;
     line-height: 26px;
-    color: #696969;
+    color: var(--portal-muted);
   }
 
   &.light {
 
     h2,
     .text {
-      color: #ffffff;
+      color: var(--portal-surface);
     }
   }
 }
@@ -386,7 +386,7 @@ p,
   h5 {
     font-size: 16px;
     line-height: 22px;
-    color: #202124;
+    color: var(--portal-heading);
     font-weight: 500;
     margin-bottom: 11px;
   }
@@ -394,28 +394,28 @@ p,
   p {
     font-size: 15px;
     line-height: 24px;
-    color: #696969;
+    color: var(--portal-muted);
     margin-bottom: 24px;
   }
 }
 
 .blockquote-style-one {
   position: relative;
-  background: #F0F5F7;
+  background: var(--portal-surface-alt);
   border-radius: 8px;
   padding: 40px 60px;
 
   p {
     font-size: 15px;
     line-height: 30px;
-    color: #202124;
+    color: var(--portal-heading);
     font-style: italic;
     margin-bottom: 0;
   }
 
   cite {
     font-size: 15px;
-    color: #696969;
+    color: var(--portal-muted);
     display: block;
     font-style: normal;
     margin-top: 11px;
@@ -430,7 +430,7 @@ p,
     position: relative;
     font-size: 15px;
     line-height: 26px;
-    color: #202124;
+    color: var(--portal-heading);
     padding-left: 28px;
     margin-bottom: 16px;
 
@@ -442,7 +442,7 @@ p,
       font-weight: 900;
       content: "\f00c";
       font-size: 14px;
-      color: #202124;
+      color: var(--portal-heading);
     }
   }
 }
@@ -455,7 +455,7 @@ p,
     position: relative;
     font-size: 15px;
     line-height: 26px;
-    color: #696969;
+    color: var(--portal-muted);
     padding-left: 20px;
     margin-bottom: 25px;
 
@@ -465,12 +465,12 @@ p,
       top: 12px;
       height: 4px;
       width: 4px;
-      background: #202124;
+      background: var(--portal-heading);
       content: "";
     }
 
     &.dark-color {
-      color: #202124;
+      color: var(--portal-heading);
     }
   }
 }
@@ -482,7 +482,7 @@ p,
     position: relative;
     font-size: 15px;
     line-height: 25px;
-    color: #696969;
+    color: var(--portal-muted);
     margin-bottom: 20px;
     padding-left: 30px;
 
@@ -492,10 +492,10 @@ p,
       top: 3px;
       height: 18px;
       width: 18px;
-      background: #696969;
+      background: var(--portal-muted);
       content: "\f00c";
       border-radius: 10px;
-      color: #ffffff;
+      color: var(--portal-surface);
       font-size: 10px;
       line-height: 18px;
       font-weight: 900;
@@ -535,9 +535,9 @@ p,
 .btn-style-one {
   text-align: center;
   white-space: nowrap;
-  color: #ffffff !important;
-  background-color: #1967D2 !important;
-  border: 1px solid #1967D2 !important;
+  color: var(--portal-surface) !important;
+  background-color: var(--portal-primary) !important;
+  border: 1px solid var(--portal-primary) !important;
   font-size: 15px;
   line-height: 20px;
   border-radius: 8px;
@@ -545,18 +545,18 @@ p,
   padding: 15px 35px;
 
   &:hover {
-    color: #ffffff !important;
-    background-color: #0146A6 !important;
-    border-color: #0146A6 !important;
+    color: var(--portal-surface) !important;
+    background-color: var(--portal-primary-dark) !important;
+    border-color: var(--portal-primary-dark) !important;
   }
 }
 
 .btn-style-two {
   text-align: center;
   white-space: nowrap;
-  color: #202124 !important;
-  background-color: #F9AB00 !important;
-  border: 1px solid #F9AB00 !important;
+  color: var(--portal-heading) !important;
+  background-color: var(--portal-warning) !important;
+  border: 1px solid var(--portal-warning) !important;
   font-size: 15px;
   line-height: 20px;
   border-radius: 8px;
@@ -564,17 +564,17 @@ p,
   padding: 15px 35px;
 
   &:hover {
-    color: #202124 !important;
-    background-color: #E9A000 !important;
+    color: var(--portal-heading) !important;
+    background-color: var(--portal-warning-dark) !important;
   }
 }
 
 .btn-style-three {
   text-align: center;
   white-space: nowrap;
-  color: #1967D2 !important;
-  background-color: #E2EAF8 !important;
-  border: 1px solid #E2EAF8 !important;
+  color: var(--portal-primary) !important;
+  background-color: var(--portal-primary-soft) !important;
+  border: 1px solid var(--portal-primary-soft) !important;
   font-size: 15px;
   line-height: 20px;
   border-radius: 8px;
@@ -582,18 +582,18 @@ p,
   padding: 15px 35px;
 
   &:hover {
-    color: #ffffff !important;
-    background-color: #1967D2 !important;
-    border-color: #1967D2 !important;
+    color: var(--portal-surface) !important;
+    background-color: var(--portal-primary) !important;
+    border-color: var(--portal-primary) !important;
   }
 }
 
 .btn-style-four {
   text-align: center;
   white-space: nowrap;
-  color: #34A853 !important;
-  background-color: #E1F2E5 !important;
-  border: 1px solid #E1F2E5 !important;
+  color: var(--portal-success) !important;
+  background-color: var(--portal-success-soft) !important;
+  border: 1px solid var(--portal-success-soft) !important;
   font-size: 16px;
   line-height: 20px;
   border-radius: 8px;
@@ -601,8 +601,8 @@ p,
   padding: 15px 35px;
 
   &:hover {
-    color: #ffffff !important;
-    background-color: #34A853 !important;
+    color: var(--portal-surface) !important;
+    background-color: var(--portal-success) !important;
   }
 }
 
@@ -613,22 +613,22 @@ p,
 
 .default-table {
   position: relative;
-  background: #ffffff;
+  background: var(--portal-surface);
   border: 0;
   border-radius: 5px;
   margin-bottom: 30px;
   width: 100%;
 
   thead {
-    background: #F5F7FC;
+    background: var(--portal-surface-soft);
     border-radius: 8px;
-    color: #ffffff;
+    color: var(--portal-surface);
 
     tr th {
       position: relative;
       padding: 20px 30px;
       font-size: 15px;
-      color: #1967D2;
+      color: var(--portal-primary);
       font-weight: 500;
       line-height: 30px;
       white-space: nowrap;
@@ -636,12 +636,12 @@ p,
   }
 
   tbody tr {
-    border-bottom: 1px solid #ECEDF2;
+    border-bottom: 1px solid var(--portal-border-light);
 
     td {
       padding: 20px 30px;
       font-size: 14px;
-      color: #696969;
+      color: var(--portal-muted);
       font-weight: 400;
     }
   }
@@ -664,34 +664,34 @@ p,
   }
 
   &.info {
-    background: #E2EAF8;
+    background: var(--portal-primary-soft);
 
     p {
-      color: #1967D2;
+      color: var(--portal-primary);
     }
   }
 
   &.warning {
-    background: #FEF7E0;
+    background: var(--portal-warning-soft);
 
     p {
-      color: #B06000;
+      color: var(--portal-warning-text);
     }
   }
 
   &.error {
-    background: #FCE8E6;
+    background: var(--portal-danger-soft);
 
     p {
-      color: #D93025;
+      color: var(--portal-danger);
     }
   }
 
   &.success {
-    background: #E1F2E5;
+    background: var(--portal-success-soft);
 
     p {
-      color: #34A853;
+      color: var(--portal-success);
     }
   }
 
@@ -719,7 +719,7 @@ p,
     >label {
       font-size: 15px;
       line-height: 20px;
-      color: #202124;
+      color: var(--portal-heading);
       font-weight: 500;
       margin-bottom: 10px;
       display: block;
@@ -739,16 +739,16 @@ p,
       line-height: 30px;
       padding: 15px 20px;
       font-size: 15px;
-      color: #696969;
-      background: #F0F5F7;
-      border: 1px solid #F0F5F7;
+      color: var(--portal-muted);
+      background: var(--portal-surface-alt);
+      border: 1px solid var(--portal-surface-alt);
       box-sizing: border-box;
       border-radius: 8px;
       transition: all 300ms ease;
 
       &:focus {
-        border-color: #1967D2;
-        background: #ffffff;
+        border-color: var(--portal-primary);
+        background: var(--portal-surface);
       }
     }
 
@@ -775,10 +775,10 @@ p,
       position: relative;
       font-size: 15px;
       line-height: 20px;
-      color: #202124;
+      color: var(--portal-heading);
       padding: 5px 20px;
-      background: #F0F5F7;
-      border: 1px solid #F0F5F7;
+      background: var(--portal-surface-alt);
+      border: 1px solid var(--portal-surface-alt);
       border-radius: 8px;
       cursor: pointer;
       margin: 0 7px 14px;
@@ -786,8 +786,8 @@ p,
 
       &.active-btn {
         background-color: transparent;
-        border: 1px solid #ECEDF2;
-        color: #202124;
+        border: 1px solid var(--portal-border-light);
+        color: var(--portal-heading);
       }
     }
   }
@@ -807,7 +807,7 @@ p,
     position: relative;
     margin-bottom: 20px;
     border-radius: 8px;
-    border: 1px solid #ECEDF2;
+    border: 1px solid var(--portal-border-light);
     transition: all 300ms ease;
 
     &.active-block {
@@ -819,7 +819,7 @@ p,
       font-size: 16px;
       padding: 17px 30px;
       line-height: 30px;
-      color: #202124;
+      color: var(--portal-heading);
       font-weight: 500;
       background: transparent;
       cursor: pointer;
@@ -829,12 +829,12 @@ p,
     .content {
       position: relative;
       padding: 24px 30px 26px;
-      border-top: 1px solid #ECEDF2;
+      border-top: 1px solid var(--portal-border-light);
 
       p {
         font-size: 15px;
         line-height: 24px;
-        color: #696969;
+        color: var(--portal-muted);
         margin-bottom: 24px;
 
         &:last-child {

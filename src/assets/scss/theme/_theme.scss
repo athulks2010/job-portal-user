@@ -62,9 +62,25 @@ $danger : $brand-danger;
   --portal-primary-soft: #E2EAF8;
   --portal-canvas-bg: #F4F7FF;
   --portal-border: #E2E8F0;
+  --portal-border-light: #ECEDF2;
   --portal-input-bg: #F0F4FF;
+  --portal-surface: #ffffff;
+  --portal-surface-alt: #F0F5F7;
+  --portal-surface-soft: #F5F7FC;
   --portal-text-dark: #0B1530;
   --portal-text-muted: #5A6B8A;
+  --portal-heading: #202124;
+  --portal-heading-alt: #2F2D51;
+  --portal-body: #363636;
+  --portal-muted: #696969;
+  --portal-success: #34A853;
+  --portal-success-soft: #E1F2E5;
+  --portal-warning: #F9AB00;
+  --portal-warning-dark: #E9A000;
+  --portal-warning-soft: #FEF7E0;
+  --portal-warning-text: #B06000;
+  --portal-danger: #D93025;
+  --portal-danger-soft: #FCE8E6;
 
   // Typography
   --font-family-base : #{$font-family-portal};

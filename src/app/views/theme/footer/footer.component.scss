@@ -1,7 +1,7 @@
 .main-footer {
   position: relative;
-  background-color: #ffffff;
-  border-top: 1px solid #ECEDF2;
+  background-color: var(--portal-surface);
+  border-top: 1px solid var(--portal-border-light);
 
   .widgets-section {
     position: relative;
@@ -18,7 +18,7 @@
     position: relative;
     font-size: 18px;
     font-weight: 500;
-    color: #2F2D51;
+    color: var(--portal-heading-alt);
     line-height: 1.4em;
     margin-bottom: 26px;
   }
@@ -36,7 +36,7 @@
   .phone-num {
     font-size: 18px;
     line-height: 28px;
-    color: #202124;
+    color: var(--portal-heading);
     font-weight: 500;
     margin-bottom: 15px;
 
@@ -45,18 +45,18 @@
     }
 
     a {
-      color: #1967D2;
+      color: var(--portal-primary);
     }
   }
 
   .address {
     font-size: 14px;
     line-height: 30px;
-    color: #696969;
+    color: var(--portal-muted);
     font-weight: 400;
 
     a {
-      color: #696969;
+      color: var(--portal-muted);
     }
   }
 
@@ -74,12 +74,12 @@
     font-size: 14px;
     line-height: 20px;
     font-weight: 400;
-    color: #696969;
+    color: var(--portal-muted);
     margin-bottom: 15px;
 
     a {
       display: inline-block;
-      color: #696969;
+      color: var(--portal-muted);
       transition: all 200ms ease;
     }
 
@@ -90,7 +90,7 @@
       height: 2px;
       width: 0;
       content: "";
-      border-bottom: 2px solid #1967D2;
+      border-bottom: 2px solid var(--portal-primary);
       transition: all 300ms ease;
     }
 
@@ -100,7 +100,7 @@
 
     &:hover a {
       transform: translateX(25px);
-      color: #1967D2;
+      color: var(--portal-primary);
     }
   }
 
@@ -109,7 +109,7 @@
     width: 100%;
     padding: 34px 0;
     text-align: center;
-    border-top: 1px solid #ECEDF2;
+    border-top: 1px solid var(--portal-border-light);
 
     .outer-box {
       display: flex;
@@ -129,13 +129,13 @@
     font-size: 14px;
     line-height: 24px;
     font-weight: 400;
-    color: #696969;
+    color: var(--portal-muted);
     padding: 0;
 
     a {
-      color: #696969;
+      color: var(--portal-muted);
       &:hover {
-        color: #1967D2;
+        color: var(--portal-primary);
         text-decoration: underline;
       }
     }
@@ -149,11 +149,11 @@
       margin-left: 30px;
       font-size: 14px;
       line-height: 24px;
-      color: #696969;
+      color: var(--portal-muted);
       transition: all 300ms ease;
 
       &:hover {
-        color: #1967D2;
+        color: var(--portal-primary);
       }
     }
   }
