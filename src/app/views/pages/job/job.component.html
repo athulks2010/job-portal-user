@@ -1,0 +1,289 @@
+<!-- Page Title / Top Search Bar -->
+<section class="page-title style-two">
+  <div class="auto-container">
+    <div class="title-outer">
+      <h1>There Are <span class="colored">93,178</span> Postings Here For you!</h1>
+      <p class="text">Discover your next career move, freelance gig, or internship</p>
+    </div>
+
+    <div class="job-search-form">
+      <form (ngSubmit)="onSearchSubmit()">
+        <div class="row">
+          <div class="form-group col-lg-4 col-md-12 col-sm-12">
+            <span class="icon la la-search"></span>
+            <input type="text" name="keyword" [(ngModel)]="keyword" (ngModelChange)="onFilterChange()"
+              placeholder="Job title, keywords, or company" />
+          </div>
+
+          <div class="form-group col-lg-3 col-md-12 col-sm-12 location">
+            <span class="icon la la-map-marker"></span>
+            <input type="text" name="location" [(ngModel)]="location" (ngModelChange)="onFilterChange()"
+              placeholder="City or postcode" />
+          </div>
+
+          <div class="form-group col-lg-3 col-md-12 col-sm-12 category-field">
+            <span class="icon la la-briefcase"></span>
+            <select class="chosen-select" name="category" [(ngModel)]="selectedCategory"
+              (ngModelChange)="onFilterChange()">
+              <option value="">All Categories</option>
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+            <span class="select-arrow la la-angle-down" aria-hidden="true"></span>
+          </div>
+
+          <div class="form-group col-lg-2 col-md-12 col-sm-12 submit-field text-right">
+            <button type="submit" class="theme-btn btn-style-one">Find Jobs</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Listing Section -->
+<section class="ls-section" #listingTop>
+  <div class="filters-backdrop" [class.active]="mobileFiltersOpen" (click)="closeMobileFilters()"></div>
+
+  <div class="auto-container">
+    <div class="row ls-row">
+      <!-- Filters Column -->
+      <div class="filters-column" [class.active]="mobileFiltersOpen">
+        <div class="inner-column">
+          <div class="filters-outer">
+            <button type="button" class="close-filters" aria-label="Close filters" (click)="closeMobileFilters()">
+              <span class="la la-times" (click)="closeMobileFilters()"></span>
+            </button>
+
+            <!-- Job Type Switchbox -->
+            <div class="switchbox-outer">
+              <h4>Job type</h4>
+              <ul class="switchbox">
+                <li>
+                  <label class="switch">
+                    <input type="checkbox" name="jobTypeFreelance" [(ngModel)]="jobTypes.freelance"
+                      (ngModelChange)="onFilterChange()" />
+                    <span class="slider round"></span>
+                    <span class="title">Freelance</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="switch">
+                    <input type="checkbox" name="jobTypeFullTime" [(ngModel)]="jobTypes.fullTime"
+                      (ngModelChange)="onFilterChange()" />
+                    <span class="slider round"></span>
+                    <span class="title">Full Time</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="switch">
+                    <input type="checkbox" name="jobTypeInternship" [(ngModel)]="jobTypes.internship"
+                      (ngModelChange)="onFilterChange()" />
+                    <span class="slider round"></span>
+                    <span class="title">Internship</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="switch">
+                    <input type="checkbox" name="jobTypePartTime" [(ngModel)]="jobTypes.partTime"
+                      (ngModelChange)="onFilterChange()" />
+                    <span class="slider round"></span>
+                    <span class="title">Part Time</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="switch">
+                    <input type="checkbox" name="jobTypeTemporary" [(ngModel)]="jobTypes.temporary"
+                      (ngModelChange)="onFilterChange()" />
+                    <span class="slider round"></span>
+                    <span class="title">Temporary</span>
+                  </label>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Date Posted Checkboxes -->
+            <div class="checkbox-outer">
+              <h4>Date Posted</h4>
+              <ul class="checkboxes">
+                <li *ngFor="let opt of datePostedOptions">
+                  <input [id]="'date-' + opt.key" type="checkbox" [checked]="selectedDatePosted === opt.key"
+                    (change)="selectDatePosted(opt.key)" />
+                  <label [for]="'date-' + opt.key">{{ opt.label }}</label>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Experience Level Square Checkboxes -->
+            <div class="checkbox-outer">
+              <h4>Experience Level</h4>
+              <ul class="checkboxes square">
+                <li *ngFor="let exp of primaryExperienceOptions">
+                  <input [id]="'exp-' + exp.key" type="checkbox" [(ngModel)]="experienceLevels[exp.key]"
+                    (ngModelChange)="onFilterChange()" />
+                  <label [for]="'exp-' + exp.key">{{ exp.label }}</label>
+                </li>
+                <li *ngIf="showMoreExperience">
+                  <input id="exp-fivePlus" type="checkbox" [(ngModel)]="experienceLevels.fivePlus"
+                    (ngModelChange)="onFilterChange()" />
+                  <label for="exp-fivePlus">5+ Years</label>
+                </li>
+                <li>
+                  <button type="button" class="view-more" (click)="showMoreExperience = !showMoreExperience">
+                    <span class="icon la" [ngClass]="showMoreExperience ? 'la-minus' : 'la-plus'"></span>
+                    {{ showMoreExperience ? 'View Less' : 'View More' }}
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Salary Range Filter -->
+            <div class="range-slider-one salary-range">
+              <h4>Salary</h4>
+              <div class="salary-range-slider-wrap">
+                <input type="range" class="salary-range-input" min="20000" max="120000" step="5000"
+                  [(ngModel)]="salaryMaxFilter" (ngModelChange)="onFilterChange()" aria-label="Maximum salary filter" />
+              </div>
+              <div class="input-outer">
+                <div class="amount-outer">
+                  <span class="amount">₹0 - ₹{{ salaryMaxFilter / 1000 | number: '1.0-0' }}k</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tags Filter -->
+            <div class="filter-block">
+              <h4>Tags</h4>
+              <ul class="tags-style-one">
+                <li *ngFor="let tag of tags">
+                  <a href="javascript:void(0)" [class.active]="selectedTag === tag" (click)="toggleTag(tag)">
+                    {{ tag }}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Call To Action -->
+          <div class="call-to-action-four">
+            <h5>Recruiting?</h5>
+            <p>
+              Advertise your jobs to millions of monthly users and search 15.8 million CVs in our database.
+            </p>
+            <a routerLink="/auth/register" class="theme-btn btn-style-one bg-blue">
+              <span class="btn-title">Start Recruiting Now</span>
+            </a>
+            <div class="image" aria-hidden="true">
+              <span class="la la-briefcase"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Column -->
+      <div class="content-column">
+        <div class="ls-outer">
+          <button type="button" class="toggle-filters" (click)="openMobileFilters()">
+            <span class="la la-sliders"></span> Show Filters
+          </button>
+
+          <!-- Switcher / Sort Bar -->
+          <div class="ls-switcher">
+            <div class="showing-result">
+              <div class="text">
+                Showing <strong>{{ showingFrom }}-{{ showingTo }}</strong> of
+                <strong>{{ filteredJobs.length }}</strong> jobs
+              </div>
+            </div>
+
+            <div class="sort-by">
+              <div class="select-wrap">
+                <select class="chosen-select" name="sortBy" [(ngModel)]="sortBy" (ngModelChange)="onFilterChange()"
+                  aria-label="Sort jobs by">
+                  <option value="newest">New Jobs</option>
+                  <option value="default">Sort by (Default)</option>
+                  <option value="salaryHigh">Salary: High to Low</option>
+                  <option value="salaryLow">Salary: Low to High</option>
+                </select>
+                <span class="select-arrow la la-angle-down" aria-hidden="true"></span>
+              </div>
+
+              <div class="select-wrap">
+                <select class="chosen-select" name="pageSize" [(ngModel)]="pageSize" (ngModelChange)="onFilterChange()"
+                  aria-label="Jobs per page">
+                  <option [ngValue]="10">Show 10</option>
+                  <option [ngValue]="20">Show 20</option>
+                  <option [ngValue]="30">Show 30</option>
+                </select>
+                <span class="select-arrow la la-angle-down" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Job Listings -->
+          <div class="job-listings-list" *ngIf="pagedJobs.length > 0; else emptyState">
+            <div class="job-block" *ngFor="let job of pagedJobs">
+              <div class="inner-box">
+                <div class="content">
+                  <span class="company-logo" [ngClass]="'logo-' + job.badgeVariant">
+                    {{ job.companyCode }}
+                  </span>
+                  <h4>
+                    <a [routerLink]="['/jobs/detail', job.id]">{{ job.title }}</a>
+                  </h4>
+                  <ul class="job-info">
+                    <li><span class="icon la la-briefcase"></span> {{ job.category }}</li>
+                    <li><span class="icon la la-map-marker"></span> {{ job.location }}</li>
+                    <li><span class="icon la la-clock"></span> {{ job.postedText }}</li>
+                    <li><span class="icon la la-wallet"></span> {{ job.salaryText }}</li>
+                  </ul>
+                  <ul class="job-other-info">
+                    <li class="time">{{ job.jobTypeLabel }}</li>
+                    <li class="privacy" *ngIf="job.privacyLabel">{{ job.privacyLabel }}</li>
+                    <li class="required" *ngIf="job.isUrgent">Urgent</li>
+                  </ul>
+                  <button type="button" class="bookmark-btn" [class.active]="job.bookmarked"
+                    [attr.aria-label]="'Bookmark ' + job.title" (click)="toggleBookmark(job)">
+                    <span class="la la-bookmark"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #emptyState>
+            <div class="empty-jobs-state">
+              <h4>No matching jobs found</h4>
+              <p>Try adjusting your search keywords, location, or active filters.</p>
+              <button type="button" class="theme-btn btn-style-one" (click)="resetFilters()">
+                Reset All Filters
+              </button>
+            </div>
+          </ng-template>
+
+          <!-- Pagination -->
+          <nav class="ls-pagination" *ngIf="filteredJobs.length > 0" aria-label="Job listings pagination">
+            <ul>
+              <li class="prev">
+                <a href="javascript:void(0)" [class.disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)"
+                  aria-label="Previous page">
+                  <i class="la la-arrow-left"></i>
+                </a>
+              </li>
+              <li *ngFor="let page of pages">
+                <a href="javascript:void(0)" [class.current-page]="page === currentPage" (click)="goToPage(page)">
+                  {{ page }}
+                </a>
+              </li>
+              <li class="next">
+                <a href="javascript:void(0)" [class.disabled]="currentPage === totalPages"
+                  (click)="goToPage(currentPage + 1)" aria-label="Next page">
+                  <i class="la la-arrow-right"></i>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

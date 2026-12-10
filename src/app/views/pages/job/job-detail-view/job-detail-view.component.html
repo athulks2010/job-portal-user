@@ -1,0 +1,217 @@
+<!-- Job Detail Section -->
+<section class="job-detail-section">
+  <!-- Upper Box -->
+  <div class="upper-box">
+    <div class="auto-container">
+      <div class="job-block-seven">
+        <div class="inner-box">
+          <div class="content">
+            <span class="company-logo" [ngClass]="'logo-' + job.badgeVariant">
+              {{ job.companyCode }}
+            </span>
+            <h4>{{ job.title }}</h4>
+            <ul class="job-info">
+              <li><span class="icon la la-briefcase"></span> {{ job.company }}</li>
+              <li><span class="icon la la-map-marker"></span> {{ job.location }}</li>
+              <li><span class="icon la la-clock"></span> {{ job.postedText }}</li>
+              <li><span class="icon la la-wallet"></span> {{ job.salaryText }}</li>
+            </ul>
+            <ul class="job-other-info">
+              <li class="time">{{ job.jobTypeLabel }}</li>
+              <li class="privacy">{{ job.privacyLabel }}</li>
+              <li class="required" *ngIf="job.isUrgent">Urgent</li>
+            </ul>
+          </div>
+
+          <div class="btn-box">
+            <button type="button" class="theme-btn btn-style-one" [class.applied]="job.applied" (click)="applyForJob()">
+              {{ job.applied ? 'Applied' : 'Apply For Job' }}
+            </button>
+            <button type="button" class="bookmark-btn" [class.active]="job.bookmarked"
+              [attr.aria-label]="'Bookmark ' + job.title" (click)="toggleBookmark()">
+              <span class="la la-bookmark"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content & Sidebar -->
+  <div class="job-detail-outer">
+    <div class="auto-container">
+      <div class="row">
+        <!-- Content Column -->
+        <div class="content-column col-lg-8 col-md-12 col-sm-12">
+          <div class="job-detail">
+            <h4>Job Description</h4>
+            <p>{{ job.description }}</p>
+
+            <h4>Key Responsibilities</h4>
+            <ul class="list-style-three">
+              <li *ngFor="let item of job.responsibilities">{{ item }}</li>
+            </ul>
+
+            <h4>Skill &amp; Experience</h4>
+            <ul class="list-style-three">
+              <li *ngFor="let item of job.skillsAndExperience">{{ item }}</li>
+            </ul>
+          </div>
+
+          <!-- Social Share -->
+          <div class="other-options">
+            <div class="social-share">
+              <h5>Share this job</h5>
+              <a href="javascript:void(0)" class="facebook">
+                <i class="la la-facebook-f"></i> Facebook
+              </a>
+              <a href="javascript:void(0)" class="twitter">
+                <i class="la la-twitter"></i> Twitter
+              </a>
+              <a href="javascript:void(0)" class="linkedin">
+                <i class="la la-linkedin-in"></i> LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <!-- Related Jobs -->
+          <div class="related-jobs">
+            <div class="title-box">
+              <h3>Related Jobs</h3>
+              <div class="text">2,020 jobs live - 293 added today.</div>
+            </div>
+
+            <div class="job-block" *ngFor="let rel of relatedJobs">
+              <div class="inner-box">
+                <div class="content">
+                  <span class="company-logo" [ngClass]="'logo-' + rel.badgeVariant">
+                    {{ rel.companyCode }}
+                  </span>
+                  <h4>
+                    <a [routerLink]="['/jobs/detail', rel.id]">{{ rel.title }}</a>
+                  </h4>
+                  <ul class="job-info">
+                    <li><span class="icon la la-briefcase"></span> {{ rel.company }}</li>
+                    <li><span class="icon la la-map-marker"></span> {{ rel.location }}</li>
+                    <li><span class="icon la la-clock"></span> {{ rel.postedText }}</li>
+                    <li><span class="icon la la-wallet"></span> {{ rel.salaryText }}</li>
+                  </ul>
+                  <ul class="job-other-info">
+                    <li class="time">{{ rel.jobTypeLabel }}</li>
+                    <li class="privacy" *ngIf="rel.privacyLabel">{{ rel.privacyLabel }}</li>
+                    <li class="required" *ngIf="rel.isUrgent">Urgent</li>
+                  </ul>
+                  <button type="button" class="bookmark-btn" [class.active]="rel.bookmarked"
+                    [attr.aria-label]="'Bookmark ' + rel.title" (click)="toggleRelatedBookmark(rel)">
+                    <span class="la la-bookmark"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="sidebar-column col-lg-4 col-md-12 col-sm-12">
+          <aside class="sidebar">
+            <!-- Job Overview + Location + Skills -->
+            <div class="sidebar-widget">
+              <h4 class="widget-title">Job Overview</h4>
+              <div class="widget-content">
+                <ul class="job-overview">
+                  <li>
+                    <span class="icon la la-calendar"></span>
+                    <h5>Date Posted:</h5>
+                    <span>Posted {{ job.postedText }}</span>
+                  </li>
+                  <li>
+                    <span class="icon la la-hourglass-half"></span>
+                    <h5>Expiration date:</h5>
+                    <span>{{ job.expirationDate }}</span>
+                  </li>
+                  <li>
+                    <span class="icon la la-map-marker"></span>
+                    <h5>Location:</h5>
+                    <span>{{ job.location }}</span>
+                  </li>
+                  <li>
+                    <span class="icon la la-user"></span>
+                    <h5>Job Title:</h5>
+                    <span>{{ job.jobTitleShort }}</span>
+                  </li>
+                  <li>
+                    <span class="icon la la-clock"></span>
+                    <h5>Hours:</h5>
+                    <span>{{ job.hoursPerWeek }}</span>
+                  </li>
+                  <li>
+                    <span class="icon la la-coins"></span>
+                    <h5>Rate:</h5>
+                    <span>{{ job.hourlyRate }}</span>
+                  </li>
+                  <li>
+                    <span class="icon la la-wallet"></span>
+                    <h5>Salary:</h5>
+                    <span>{{ job.salaryText }}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <h4 class="widget-title">Job Location</h4>
+              <div class="widget-content">
+                <div class="map-outer">
+                  <iframe class="map-canvas" [src]="safeMapUrl" title="Job location map" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+              </div>
+
+              <h4 class="widget-title">Job Skills</h4>
+              <div class="widget-content">
+                <ul class="job-skills">
+                  <li *ngFor="let skill of job.skills">
+                    <a [routerLink]="['/jobs']" [queryParams]="{ keyword: skill }">{{ skill }}</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Company Widget -->
+            <div class="sidebar-widget company-widget">
+              <div class="widget-content">
+                <div class="company-title">
+                  <div class="company-logo" [ngClass]="'logo-' + job.badgeVariant">
+                    {{ job.companyCode }}
+                  </div>
+                  <h5 class="company-name">{{ job.company }}</h5>
+                  <a href="javascript:void(0)" class="profile-link">View company profile</a>
+                </div>
+
+                <ul class="company-info">
+                  <li>Primary industry: <span>{{ job.industry }}</span></li>
+                  <li>Company size: <span>{{ job.companySize }}</span></li>
+                  <li>Founded in: <span>{{ job.foundedYear }}</span></li>
+                  <li>Phone: <span>{{ job.phone }}</span></li>
+                  <li>Email: <span>{{ job.email }}</span></li>
+                  <li>Location: <span>{{ job.location }}</span></li>
+                  <li>
+                    Social media:
+                    <div class="social-links">
+                      <a href="javascript:void(0)" aria-label="Facebook"><i class="la la-facebook-f"></i></a>
+                      <a href="javascript:void(0)" aria-label="Twitter"><i class="la la-twitter"></i></a>
+                      <a href="javascript:void(0)" aria-label="Instagram"><i class="la la-instagram"></i></a>
+                      <a href="javascript:void(0)" aria-label="LinkedIn"><i class="la la-linkedin-in"></i></a>
+                    </div>
+                  </li>
+                </ul>
+
+                <div class="btn-box">
+                  <a href="javascript:void(0)" class="company-site-btn">{{ job.website }}</a>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
