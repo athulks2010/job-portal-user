@@ -6,9 +6,9 @@
 
 export const environment = {
   production: false,
-  envName: 'dev',
-  versionName: '1.2.5' + '-DEV',
-  versionCode: 29,
+  envName: 'local',
+  versionName: '1.0.0' + '- LOCAL',
+  versionCode: 1,
   accessTokenKey: 'accessTokenFDev',
   refreshTokenKey: 'refreshTokenFDev',
   userSession: 'userSessionFDev',
