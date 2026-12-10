@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 // Components
 import { BaseComponent } from './views/theme/base/base.component';
+import { DashboardBaseComponent } from './views/theme/dashboard-base/dashboard-base.component';
 import { ErrorPageComponent } from './views/partials/general/error-page/error-page.component';
 
 const routes: Routes = [
@@ -26,6 +27,28 @@ const routes: Routes = [
         path: 'jobs',
         loadChildren: () =>
           import('./views/pages/job/job.module').then(m => m.JobModule)
+      },
+      {
+        path: 'profile',
+        loadChildren: () =>
+          import('./views/pages/candidate-profile/candidate-profile.module').then(m => m.CandidateProfileModule)
+      }
+    ]
+  },
+  // Employer Dashboard Routes (Separate Topbar + Sidebar Shell)
+  {
+    path: 'employer',
+    component: DashboardBaseComponent,
+    children: [
+      {
+        path: 'dashboard',
+        loadChildren: () =>
+          import('./views/pages/employer-dashboard/employer-dashboard.module').then(m => m.EmployerDashboardModule)
+      },
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
       }
     ]
   },

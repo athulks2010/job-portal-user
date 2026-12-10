@@ -25,6 +25,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   loginForm: FormGroup;
   loading = false;
   passwordType: string[] = ['password'];
+  selectedRole: 'candidate' | 'employer' = 'candidate';
   DEMO: any = {};
   returnUrl: string;
   userId: string;
@@ -61,6 +62,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     const accessToken = localStorage.getItem(environment.accessTokenKey);
     const user = localStorage.getItem(environment.userSession);
     this.subscriptions.push(this.route.queryParams.subscribe(params => {
+      if (params.role === 'employer' || params.role === 'candidate') {
+        this.selectedRole = params.role;
+      }
       if (params.type === 'expired') {
         this.layoutService.showAlert(MessageType.info, "Active session has been expired, please login again to continue.");
       } else if (params.type === 'unautherizedUser') {
@@ -88,6 +92,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.layoutService.showAlert();
     this.loading = false;
     this.subscriptions.forEach(el => el.unsubscribe());
+  }
+
+  selectRole(role: 'candidate' | 'employer'): void {
+    this.selectedRole = role;
   }
 
   togglePassword(index) {

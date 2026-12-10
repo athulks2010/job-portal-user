@@ -63,7 +63,7 @@ export class AuthEffects {
       localStorage.removeItem(environment.refreshTokenKey);
       localStorage.removeItem(environment.userSession);
       this.permissionsService.flushPermissions();
-      this.router.navigate(['/auth/login'], { queryParams: { type: action.payload?.type, session: this.encryptionService.encryptQuery(this.session) } });
+      this.router.navigateByUrl('/');
     })
   ), { dispatch: false });
 

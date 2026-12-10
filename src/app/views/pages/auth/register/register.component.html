@@ -1,14 +1,67 @@
 <div class="login-form default-form">
   <div class="form-inner">
-    <h3>Sign Up</h3>
+    <h3>{{ selectedRole === 'employer' ? 'Create Employer Account' : 'Create Free Account' }}</h3>
+    <p class="auth-subtitle">
+      {{ selectedRole === 'candidate'
+        ? 'Quick 3-step signup to start applying for local jobs'
+        : 'Register your company to post jobs & hire local talent' }}
+    </p>
+
+    <!-- Role Switcher -->
+    <div class="role-switcher" role="tablist" aria-label="Account type">
+      <button
+        type="button"
+        role="tab"
+        class="role-tab"
+        [class.active]="selectedRole === 'candidate'"
+        [attr.aria-selected]="selectedRole === 'candidate'"
+        (click)="selectRole('candidate')"
+      >
+        <span class="la la-user"></span> Candidate
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="role-tab"
+        [class.active]="selectedRole === 'employer'"
+        [attr.aria-selected]="selectedRole === 'employer'"
+        (click)="selectRole('employer')"
+      >
+        <span class="la la-building"></span> Employer
+      </button>
+    </div>
 
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <!-- Company Name (Employer only) -->
+      <div class="form-group" *ngIf="selectedRole === 'employer'">
+        <label for="companyNameInput">Company Name</label>
+        <input
+          id="companyNameInput"
+          type="text"
+          formControlName="companyName"
+          placeholder="e.g. Malabar Tech Solutions"
+          [ngClass]="{ 'is-invalid': isControlHasError('companyName') }"
+        />
+        <div *ngIf="isControlHasError('companyName')" class="field-error">
+          <span *ngIf="isControlHasError('companyName', 'required')">
+            <i class="fa fa-exclamation-circle"></i> Company name is required
+          </span>
+          <span *ngIf="isControlHasError('companyName', 'minlength')">
+            <i class="fa fa-exclamation-circle"></i> Minimum 2 characters required
+          </span>
+        </div>
+      </div>
 
       <!-- Full Name Field -->
       <div class="form-group">
-        <label for="fullNameInput">Full Name</label>
-        <input id="fullNameInput" type="text" formControlName="fullName" placeholder="e.g. John Doe"
-          [ngClass]="{ 'is-invalid': isControlHasError('fullName') }" />
+        <label for="fullNameInput">{{ selectedRole === 'employer' ? 'Contact Person Name' : 'Full Name' }}</label>
+        <input
+          id="fullNameInput"
+          type="text"
+          formControlName="fullName"
+          [placeholder]="selectedRole === 'employer' ? 'e.g. Arjun Menon' : 'e.g. Ananya Nair'"
+          [ngClass]="{ 'is-invalid': isControlHasError('fullName') }"
+        />
         <div *ngIf="isControlHasError('fullName')" class="field-error">
           <span *ngIf="isControlHasError('fullName', 'required')">
             <i class="fa fa-exclamation-circle"></i> Full name is required
@@ -21,9 +74,15 @@
 
       <!-- Email Field -->
       <div class="form-group">
-        <label for="regEmailInput">Email Address</label>
-        <input id="regEmailInput" type="email" autocomplete="username" formControlName="email"
-          placeholder="name@example.com" [ngClass]="{ 'is-invalid': isControlHasError('email') }" />
+        <label for="regEmailInput">{{ selectedRole === 'employer' ? 'Work Email' : 'Email Address' }}</label>
+        <input
+          id="regEmailInput"
+          type="email"
+          autocomplete="username"
+          formControlName="email"
+          [placeholder]="selectedRole === 'employer' ? 'hr@company.com' : 'name@example.com'"
+          [ngClass]="{ 'is-invalid': isControlHasError('email') }"
+        />
         <div *ngIf="isControlHasError('email')" class="field-error">
           <span *ngIf="isControlHasError('email', 'required')">
             <i class="fa fa-exclamation-circle"></i> Email is required
@@ -34,14 +93,24 @@
         </div>
       </div>
 
-      <!-- Password Field -->
+      <!-- Password Field (toggle visibility removes need for Confirm Password) -->
       <div class="form-group">
         <label for="regPasswordInput">Password</label>
         <div class="password-wrapper">
-          <input id="regPasswordInput" type="{{passwordType[0]}}" autocomplete="new-password" formControlName="password"
-            placeholder="At least 6 characters" [ngClass]="{ 'is-invalid': isControlHasError('password') }" />
-          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword(0)"
-            aria-label="Toggle password visibility">
+          <input
+            id="regPasswordInput"
+            type="{{passwordType[0]}}"
+            autocomplete="new-password"
+            formControlName="password"
+            placeholder="At least 6 characters"
+            [ngClass]="{ 'is-invalid': isControlHasError('password') }"
+          />
+          <a
+            href="javascript:void(0)"
+            class="toggle-password"
+            (click)="togglePassword(0)"
+            aria-label="Toggle password visibility"
+          >
             <i class="fa fa-{{passwordType[0] === 'text' ? 'eye-slash' : 'eye'}}"></i>
           </a>
         </div>
@@ -55,42 +124,12 @@
         </div>
       </div>
 
-      <!-- Confirm Password Field -->
-      <div class="form-group">
-        <label for="confirmPasswordInput">Confirm Password</label>
-        <div class="password-wrapper">
-          <input id="confirmPasswordInput" type="{{passwordType[1]}}" autocomplete="new-password"
-            formControlName="confirmPassword" placeholder="Re-enter password"
-            [ngClass]="{ 'is-invalid': (isControlHasError('confirmPassword') || registerForm.hasError('passwordMismatch')) && registerForm.get('confirmPassword')?.touched }" />
-          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword(1)"
-            aria-label="Toggle confirm password visibility">
-            <i class="fa fa-{{passwordType[1] === 'text' ? 'eye-slash' : 'eye'}}"></i>
-          </a>
-        </div>
-        <div *ngIf="registerForm.hasError('passwordMismatch') && registerForm.get('confirmPassword')?.touched"
-          class="field-error">
-          <i class="fa fa-exclamation-circle"></i> Passwords do not match
-        </div>
-      </div>
-
-      <!-- Terms & Privacy Checkbox -->
-      <!-- <div class="form-group terms-form-group">
-        <label class="remember-wrap terms-wrap" for="agreeTerms">
-          <input id="agreeTerms" type="checkbox" formControlName="agreeTerms" />
-          <span class="custom-checkbox"></span>
-          <span class="remember-text">
-            I agree to the <a href="javascript:void(0)" class="terms-link">Terms</a> &amp; <a href="javascript:void(0)" class="terms-link">Privacy Policy</a>
-          </span>
-        </label>
-        <div *ngIf="isControlHasError('agreeTerms')" class="field-error">
-          <i class="fa fa-exclamation-circle"></i> You must agree to the Terms and Privacy Policy
-        </div>
-      </div> -->
-
       <!-- Submit Button -->
       <div class="form-group">
         <button id="registerButton" type="submit" class="theme-btn btn-style-one" [disabled]="loading">
-          <span *ngIf="!loading">Sign Up</span>
+          <span *ngIf="!loading">
+            {{ selectedRole === 'employer' ? 'Register Company' : 'Create Account' }}
+          </span>
           <span *ngIf="loading" class="loading-state">
             <i class="bx bx-loader bx-spin"></i> Processing...
           </span>
@@ -99,10 +138,10 @@
 
       <div class="bottom-box">
         <div class="text">
-          Already have an account? <a routerLink="/auth/login">Sign In</a>
+          Already have an account?
+          <a routerLink="/auth/login" [queryParams]="{ role: selectedRole }">Sign In</a>
         </div>
       </div>
-
     </form>
   </div>
 </div>

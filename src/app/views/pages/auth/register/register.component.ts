@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LayoutUtilsService, MessageType } from '../../../../core/_base/crud';
 import { AuthService } from '../../../../core/auth';
@@ -15,12 +15,14 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   registerForm: FormGroup;
   loading: boolean = false;
-  passwordType: string[] = ['password', 'password'];
+  passwordType: string[] = ['password'];
+  selectedRole: 'candidate' | 'employer' = 'candidate';
   rawRoles: any[] = [];
   private subscriptions: Subscription[] = [];
 
   constructor(
     private fb: FormBuilder,
+    private route: ActivatedRoute,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private layoutService: LayoutUtilsService,
@@ -29,6 +31,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForm();
+    this.subscriptions.push(
+      this.route.queryParams.subscribe((params) => {
+        if (params['role'] === 'employer' || params['role'] === 'candidate') {
+          this.selectRole(params['role']);
+        }
+      })
+    );
     this.loadRoles();
   }
 
@@ -57,23 +66,29 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   initForm(): void {
     this.registerForm = this.fb.group({
+      companyName: [''],
       fullName: ['', Validators.compose([Validators.required, Validators.minLength(3)])],
       email: ['', Validators.compose([
         Validators.required,
         Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')
       ])],
       password: ['', Validators.compose([Validators.required, Validators.minLength(6)])],
-      confirmPassword: ['', Validators.compose([Validators.required])],
       agreeTerms: [true, Validators.requiredTrue]
-    }, {
-      validators: this.passwordMatchValidator
     });
   }
 
-  passwordMatchValidator(form: FormGroup) {
-    const password = form.get('password')?.value;
-    const confirm = form.get('confirmPassword')?.value;
-    return password === confirm ? null : { passwordMismatch: true };
+  selectRole(role: 'candidate' | 'employer'): void {
+    this.selectedRole = role;
+    const companyControl = this.registerForm.get('companyName');
+    if (companyControl) {
+      if (role === 'employer') {
+        companyControl.setValidators([Validators.required, Validators.minLength(2)]);
+      } else {
+        companyControl.clearValidators();
+        companyControl.setValue('');
+      }
+      companyControl.updateValueAndValidity();
+    }
   }
 
   togglePassword(index: number): void {
@@ -134,7 +149,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
         );
         this.cdr.detectChanges();
         setTimeout(() => {
-          this.router.navigate(['/auth/login']);
+          this.router.navigate(['/auth/login'], { queryParams: { role: this.selectedRole } });
         }, 1500);
       },
       error: (err) => {

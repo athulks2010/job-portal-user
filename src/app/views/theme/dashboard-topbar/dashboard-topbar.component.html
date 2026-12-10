@@ -1,0 +1,46 @@
+<header class="dashboard-topbar">
+  <div class="topbar-left">
+    <button
+      type="button"
+      class="sidebar-toggle-btn"
+      (click)="onToggleSidebar()"
+      aria-label="Toggle dashboard sidebar"
+    >
+      <span class="portal-hamburger">
+        <span class="line-1"></span>
+        <span class="line-2"></span>
+        <span class="line-3"></span>
+      </span>
+    </button>
+
+    <a routerLink="/" class="dashboard-brand" title="Kerala Local Jobs">
+      <img
+        src="assets/images/branding/kerala-local-jobs-logo.png"
+        alt="Kerala Local Jobs"
+        class="brand-logo"
+      />
+    </a>
+  </div>
+
+  <div class="topbar-right">
+    <a routerLink="/jobs" class="browse-jobs-link">
+      <span class="la la-search"></span>
+      <span class="link-text">Browse Jobs</span>
+    </a>
+
+    <ng-container *ngIf="isLoggedIn">
+      <app-notifications></app-notifications>
+      <app-profile></app-profile>
+    </ng-container>
+
+    <button
+      *ngIf="!isLoggedIn"
+      type="button"
+      class="company-pill"
+      routerLink="/auth/login"
+    >
+      <span class="la la-user"></span>
+      <span>{{ userName }}</span>
+    </button>
+  </div>
+</header>

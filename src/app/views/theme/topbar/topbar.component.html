@@ -36,7 +36,7 @@
             <a routerLink="/jobs">Find Jobs</a>
           </li>
 
-          <li class="dropdown">
+          <!-- <li class="dropdown">
             <span>Employers</span>
             <ul>
               <li><a routerLink="/">Employers List</a></li>
@@ -72,7 +72,7 @@
               <li><a routerLink="/">Terms</a></li>
               <li><a routerLink="/">Contact</a></li>
             </ul>
-          </li>
+          </li> -->
         </ul>
       </nav>
     </div>
@@ -81,10 +81,11 @@
       <a routerLink="/auth/register" class="upload-cv">Upload your CV</a>
 
       <div class="btn-box" *ngIf="!isLoggedIn; else loggedInBox">
-        <a routerLink="/auth/login" class="theme-btn btn-style-three call-modal">
+        <a href="javascript:void(0)" (click)="openLoginDialog('login', 'candidate')"
+          class="theme-btn btn-style-three call-modal">
           Login / Register
         </a>
-        <a routerLink="/auth/register" class="theme-btn btn-style-one">
+        <a href="javascript:void(0)" (click)="openLoginDialog('register', 'employer')" class="theme-btn btn-style-one">
           Job Post
         </a>
       </div>
@@ -110,7 +111,7 @@
     <div class="nav-outer clearfix">
       <div class="outer-box">
         <div class="login-box">
-          <a routerLink="/auth/login" aria-label="Login">
+          <a href="javascript:void(0)" (click)="openLoginDialog('login', 'candidate')" aria-label="Login">
             <span class="la la-user"></span>
           </a>
         </div>
@@ -130,8 +131,10 @@
     <div class="drawer-backdrop" (click)="closeMobileDrawer()"></div>
     <div class="drawer-panel">
       <div class="drawer-header">
-        <img src="assets/images/branding/kerala-local-jobs-logo.png" alt="Kerala Local Jobs"
-          class="portal-brand-logo-sm" />
+        <a routerLink="/" (click)="closeMobileDrawer()" title="Kerala Local Jobs">
+          <img src="assets/images/branding/kerala-local-jobs-logo.png" alt="Kerala Local Jobs"
+            class="portal-brand-logo-sm" />
+        </a>
         <button type="button" class="drawer-close" (click)="closeMobileDrawer()" aria-label="Close">
           <i class="la la-times"></i>
         </button>
@@ -142,11 +145,19 @@
         <li><a routerLink="/" (click)="closeMobileDrawer()">Employers</a></li>
         <li><a routerLink="/" (click)="closeMobileDrawer()">Candidates</a></li>
         <li><a routerLink="/" (click)="closeMobileDrawer()">Blog</a></li>
-        <li><a routerLink="/auth/login" (click)="closeMobileDrawer()">Login / Register</a></li>
+        <li *ngIf="!isLoggedIn"><a href="javascript:void(0)"
+            (click)="closeMobileDrawer(); openLoginDialog('login', 'candidate')">Login / Register</a></li>
+        <li *ngIf="isLoggedIn"><a routerLink="/employer/dashboard" (click)="closeMobileDrawer()">Access Dashboard</a>
+        </li>
       </ul>
       <div class="drawer-cta">
-        <a routerLink="/auth/register" class="theme-btn btn-style-one btn-block" (click)="closeMobileDrawer()">
+        <a *ngIf="!isLoggedIn" href="javascript:void(0)" class="theme-btn btn-style-one btn-block"
+          (click)="closeMobileDrawer(); openLoginDialog('register', 'employer')">
           Job Post
+        </a>
+        <a *ngIf="isLoggedIn" routerLink="/employer/dashboard" class="theme-btn btn-style-one btn-block"
+          (click)="closeMobileDrawer()">
+          Access Dashboard
         </a>
       </div>
     </div>

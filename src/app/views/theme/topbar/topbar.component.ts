@@ -11,6 +11,8 @@ import { DOCUMENT } from '@angular/common';
 import { AuthService } from '../../../core/auth/_services/auth.service';
 import { environment } from '../../../../environments/environment';
 import { LoadingBarService } from '@ngx-loading-bar/core';
+import { MatDialog } from '@angular/material/dialog';
+import { LoginDialogComponent } from '../../partials/auth/login-dialog/login-dialog.component';
 
 @Component({
   selector: 'app-topbar',
@@ -33,7 +35,8 @@ export class TopbarComponent implements OnInit {
     @Inject(DOCUMENT) private document: any,
     private router: Router,
     public loader: LoadingBarService,
-    private authService: AuthService
+    private authService: AuthService,
+    private dialog: MatDialog
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -60,9 +63,26 @@ export class TopbarComponent implements OnInit {
     this.updateHomeRouteState();
   }
 
+  openLoginDialog(mode: 'login' | 'register' = 'login', role: 'candidate' | 'employer' = 'candidate'): void {
+    const dialogRef = this.dialog.open(LoginDialogComponent, {
+      width: '480px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      panelClass: 'portal-auth-dialog',
+      data: { mode, role }
+    });
+
+    dialogRef.afterClosed().subscribe((loggedIn) => {
+      if (loggedIn) {
+        this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
+      }
+    });
+  }
+
   private updateHomeRouteState(): void {
     const url = this.router.url || '/';
     this.isHomeRoute = url === '/' || url.startsWith('/?') || url.startsWith('/#');
+    this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
   }
 
   @HostListener('window:scroll')

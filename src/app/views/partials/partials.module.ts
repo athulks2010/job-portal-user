@@ -78,6 +78,7 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { CustomLoaderService } from 'src/app/core/_base/layout/services/custom-loader.service';
 import { DocumentEditorComponent } from './crud/document-editor/document-editor.component';
 import { LocationAutocompleteComponent } from './crud/location-autocomplete/location-autocomplete.component';
+import { LoginDialogComponent } from './auth/login-dialog/login-dialog.component';
 
 
 
@@ -111,6 +112,7 @@ import { LocationAutocompleteComponent } from './crud/location-autocomplete/loca
     SettingsComponent,
     DocumentEditorComponent,
     LocationAutocompleteComponent,
+    LoginDialogComponent,
     
     
   ],
@@ -184,6 +186,7 @@ import { LocationAutocompleteComponent } from './crud/location-autocomplete/loca
     SettingsComponent,
     DocumentEditorComponent,
     LocationAutocompleteComponent,
+    LoginDialogComponent,
     CustomPaginationModule
   ],
   // entryComponents: [
