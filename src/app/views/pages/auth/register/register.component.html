@@ -2,31 +2,19 @@
   <div class="form-inner">
     <h3>{{ selectedRole === 'employer' ? 'Create Employer Account' : 'Create Free Account' }}</h3>
     <p class="auth-subtitle">
-      {{ selectedRole === 'candidate'
-        ? 'Quick 3-step signup to start applying for local jobs'
-        : 'Register your company to post jobs & hire local talent' }}
+      {{ selectedRole === 'job-seeker'
+      ? 'Quick 3-step signup to start applying for local jobs'
+      : 'Register your company to post jobs & hire local talent' }}
     </p>
 
     <!-- Role Switcher -->
     <div class="role-switcher" role="tablist" aria-label="Account type">
-      <button
-        type="button"
-        role="tab"
-        class="role-tab"
-        [class.active]="selectedRole === 'candidate'"
-        [attr.aria-selected]="selectedRole === 'candidate'"
-        (click)="selectRole('candidate')"
-      >
+      <button type="button" role="tab" class="role-tab" [class.active]="selectedRole === 'job-seeker'"
+        [attr.aria-selected]="selectedRole === 'job-seeker'" (click)="selectRole('job-seeker')">
         <span class="la la-user"></span> Candidate
       </button>
-      <button
-        type="button"
-        role="tab"
-        class="role-tab"
-        [class.active]="selectedRole === 'employer'"
-        [attr.aria-selected]="selectedRole === 'employer'"
-        (click)="selectRole('employer')"
-      >
+      <button type="button" role="tab" class="role-tab" [class.active]="selectedRole === 'employer'"
+        [attr.aria-selected]="selectedRole === 'employer'" (click)="selectRole('employer')">
         <span class="la la-building"></span> Employer
       </button>
     </div>
@@ -35,13 +23,8 @@
       <!-- Company Name (Employer only) -->
       <div class="form-group" *ngIf="selectedRole === 'employer'">
         <label for="companyNameInput">Company Name</label>
-        <input
-          id="companyNameInput"
-          type="text"
-          formControlName="companyName"
-          placeholder="e.g. Malabar Tech Solutions"
-          [ngClass]="{ 'is-invalid': isControlHasError('companyName') }"
-        />
+        <input id="companyNameInput" type="text" formControlName="companyName" placeholder="e.g. Malabar Tech Solutions"
+          [ngClass]="{ 'is-invalid': isControlHasError('companyName') }" />
         <div *ngIf="isControlHasError('companyName')" class="field-error">
           <span *ngIf="isControlHasError('companyName', 'required')">
             <i class="fa fa-exclamation-circle"></i> Company name is required
@@ -55,13 +38,9 @@
       <!-- Full Name Field -->
       <div class="form-group">
         <label for="fullNameInput">{{ selectedRole === 'employer' ? 'Contact Person Name' : 'Full Name' }}</label>
-        <input
-          id="fullNameInput"
-          type="text"
-          formControlName="fullName"
+        <input id="fullNameInput" type="text" formControlName="fullName"
           [placeholder]="selectedRole === 'employer' ? 'e.g. Arjun Menon' : 'e.g. Ananya Nair'"
-          [ngClass]="{ 'is-invalid': isControlHasError('fullName') }"
-        />
+          [ngClass]="{ 'is-invalid': isControlHasError('fullName') }" />
         <div *ngIf="isControlHasError('fullName')" class="field-error">
           <span *ngIf="isControlHasError('fullName', 'required')">
             <i class="fa fa-exclamation-circle"></i> Full name is required
@@ -75,14 +54,9 @@
       <!-- Email Field -->
       <div class="form-group">
         <label for="regEmailInput">{{ selectedRole === 'employer' ? 'Work Email' : 'Email Address' }}</label>
-        <input
-          id="regEmailInput"
-          type="email"
-          autocomplete="username"
-          formControlName="email"
+        <input id="regEmailInput" type="email" autocomplete="username" formControlName="email"
           [placeholder]="selectedRole === 'employer' ? 'hr@company.com' : 'name@example.com'"
-          [ngClass]="{ 'is-invalid': isControlHasError('email') }"
-        />
+          [ngClass]="{ 'is-invalid': isControlHasError('email') }" />
         <div *ngIf="isControlHasError('email')" class="field-error">
           <span *ngIf="isControlHasError('email', 'required')">
             <i class="fa fa-exclamation-circle"></i> Email is required
@@ -97,20 +71,10 @@
       <div class="form-group">
         <label for="regPasswordInput">Password</label>
         <div class="password-wrapper">
-          <input
-            id="regPasswordInput"
-            type="{{passwordType[0]}}"
-            autocomplete="new-password"
-            formControlName="password"
-            placeholder="At least 6 characters"
-            [ngClass]="{ 'is-invalid': isControlHasError('password') }"
-          />
-          <a
-            href="javascript:void(0)"
-            class="toggle-password"
-            (click)="togglePassword(0)"
-            aria-label="Toggle password visibility"
-          >
+          <input id="regPasswordInput" type="{{passwordType[0]}}" autocomplete="new-password" formControlName="password"
+            placeholder="At least 6 characters" [ngClass]="{ 'is-invalid': isControlHasError('password') }" />
+          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword(0)"
+            aria-label="Toggle password visibility">
             <i class="fa fa-{{passwordType[0] === 'text' ? 'eye-slash' : 'eye'}}"></i>
           </a>
         </div>

@@ -1,5 +1,6 @@
 // SERVICES
 export { AuthService } from './_services/auth.service';
+export { AuthDialogService } from './_services/auth-dialog.service';
 
 // DATA SOURCERS
 export { RolesDataSource } from './_data-sources/roles.datasource';
@@ -76,6 +77,7 @@ export {
 
 // GUARDS
 export { AuthGuard } from './_guards/auth.guard';
+export { CompanyAuthGuard } from './_guards/company-auth.guard';
 export { ModuleGuard } from './_guards/module.guard';
 
 // MODELS

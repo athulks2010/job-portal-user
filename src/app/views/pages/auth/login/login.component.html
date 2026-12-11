@@ -2,31 +2,19 @@
   <div class="form-inner">
     <h3>Sign In</h3>
     <p class="auth-subtitle">
-      {{ selectedRole === 'candidate'
-        ? 'Sign in to apply for local jobs & track your applications'
-        : 'Sign in to post jobs & manage your company applicants' }}
+      {{ selectedRole === 'job-seeker'
+      ? 'Sign in to apply for local jobs & track your applications'
+      : 'Sign in to post jobs & manage your company applicants' }}
     </p>
 
     <!-- Role Switcher -->
     <div class="role-switcher" role="tablist" aria-label="Account type">
-      <button
-        type="button"
-        role="tab"
-        class="role-tab"
-        [class.active]="selectedRole === 'candidate'"
-        [attr.aria-selected]="selectedRole === 'candidate'"
-        (click)="selectRole('candidate')"
-      >
+      <button type="button" role="tab" class="role-tab" [class.active]="selectedRole === 'job-seeker'"
+        [attr.aria-selected]="selectedRole === 'job-seeker'" (click)="selectRole('job-seeker')">
         <span class="la la-user"></span> Candidate
       </button>
-      <button
-        type="button"
-        role="tab"
-        class="role-tab"
-        [class.active]="selectedRole === 'employer'"
-        [attr.aria-selected]="selectedRole === 'employer'"
-        (click)="selectRole('employer')"
-      >
+      <button type="button" role="tab" class="role-tab" [class.active]="selectedRole === 'employer'"
+        [attr.aria-selected]="selectedRole === 'employer'" (click)="selectRole('employer')">
         <span class="la la-building"></span> Employer
       </button>
     </div>
@@ -35,14 +23,9 @@
       <!-- Email Field -->
       <div class="form-group">
         <label for="emailInput">{{ selectedRole === 'employer' ? 'Work Email' : 'Email Address' }}</label>
-        <input
-          id="emailInput"
-          type="email"
-          autocomplete="username"
-          formControlName="email"
+        <input id="emailInput" type="email" autocomplete="username" formControlName="email"
           [placeholder]="selectedRole === 'employer' ? 'hr@company.com' : 'name@example.com'"
-          [ngClass]="{ 'is-invalid': isControlHasError('email') }"
-        />
+          [ngClass]="{ 'is-invalid': isControlHasError('email') }" />
         <div *ngIf="isControlHasError('email')" class="field-error">
           <span *ngIf="isControlHasError('email','required')">
             <i class="fa fa-exclamation-circle"></i> Email is required
@@ -57,20 +40,11 @@
       <div class="form-group">
         <label for="passwordInput">Password</label>
         <div class="password-wrapper">
-          <input
-            id="passwordInput"
-            type="{{passwordType[0]}}"
-            autocomplete="current-password"
-            formControlName="password"
-            placeholder="Password"
-            [ngClass]="{ 'is-invalid': isControlHasError('password') }"
-          />
-          <a
-            href="javascript:void(0)"
-            class="toggle-password"
-            (click)="togglePassword(0)"
-            aria-label="Toggle password visibility"
-          >
+          <input id="passwordInput" type="{{passwordType[0]}}" autocomplete="current-password"
+            formControlName="password" placeholder="Password"
+            [ngClass]="{ 'is-invalid': isControlHasError('password') }" />
+          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword(0)"
+            aria-label="Toggle password visibility">
             <i class="fa fa-{{passwordType[0] === 'text' ? 'eye-slash' : 'eye'}}"></i>
           </a>
         </div>

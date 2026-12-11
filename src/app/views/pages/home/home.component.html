@@ -157,13 +157,13 @@
       </div>
 
       <div class="row" *ngIf="filteredJobs.length > 0; else emptyJobsTpl">
-        <div class="job-block col-lg-6 col-md-12 col-sm-12" *ngFor="let job of filteredJobs">
+        <div class="job-block col-lg-6 col-md-12 col-sm-12" *ngFor="let job of filteredJobs; let i = index">
           <div class="inner-box">
             <div class="content">
               <span class="company-logo" [style.background]="job.logoColor">
                 {{ job.companyInitials }}
               </span>
-              <h4><a routerLink="/auth/login">{{ job.title }}</a></h4>
+              <h4><a [routerLink]="['/jobs/detail', i + 1]">{{ job.title }}</a></h4>
               <ul class="job-info">
                 <li><span class="icon flaticon-briefcase"></span> {{ job.company }}</li>
                 <li><span class="icon flaticon-map-locator"></span> {{ job.location }}</li>
@@ -199,7 +199,7 @@
       </ng-template>
 
       <div class="btn-box">
-        <a routerLink="/auth/login" class="theme-btn btn-style-one bg-blue">
+        <a routerLink="/jobs" class="theme-btn btn-style-one bg-blue">
           <span class="btn-title">Load More Listing</span>
         </a>
       </div>
@@ -265,7 +265,7 @@
               <li>Capitalize on low hanging fruit to identify</li>
               <li>But I must explain to you how all this</li>
             </ul>
-            <a routerLink="/auth/register" class="theme-btn btn-style-one bg-blue">
+            <a href="javascript:void(0)" (click)="goToAuth('register', 'job-seeker')" class="theme-btn btn-style-one bg-blue">
               <span class="btn-title">Get Started</span>
             </a>
           </div>
@@ -402,7 +402,7 @@
               Advertise your jobs to thousands of local users and search<br />
               verified candidates in our database.
             </div>
-            <a routerLink="/auth/register" class="theme-btn btn-style-one bg-blue">
+            <a href="javascript:void(0)" (click)="goToAuth('register', 'employer')" class="theme-btn btn-style-one bg-blue">
               <span class="btn-title">Start Recruiting Now</span>
             </a>
           </div>

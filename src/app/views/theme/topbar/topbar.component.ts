@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Inject, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, Inject, HostListener } from '@angular/core';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -12,6 +12,10 @@ import { AuthService } from '../../../core/auth/_services/auth.service';
 import { environment } from '../../../../environments/environment';
 import { LoadingBarService } from '@ngx-loading-bar/core';
 import { MatDialog } from '@angular/material/dialog';
+import { select, Store } from '@ngrx/store';
+import { Subscription } from 'rxjs';
+import { currentUser, isLoggedIn } from '../../../core/auth';
+import { AppState } from '../../../core/reducers';
 import { LoginDialogComponent } from '../../partials/auth/login-dialog/login-dialog.component';
 
 @Component({
@@ -19,11 +23,13 @@ import { LoginDialogComponent } from '../../partials/auth/login-dialog/login-dia
   templateUrl: './topbar.component.html',
   styleUrls: ['./topbar.component.scss']
 })
-export class TopbarComponent implements OnInit {
+export class TopbarComponent implements OnInit, OnDestroy {
+  private subscriptions: Subscription[] = [];
   element: any;
   configData: any;
   openMobileMenu = false;
   isLoggedIn = false;
+  isCompany = false;
   isScrolled = false;
   isHomeRoute = true;
   mobileDrawerOpen = false;
@@ -36,7 +42,8 @@ export class TopbarComponent implements OnInit {
     private router: Router,
     public loader: LoadingBarService,
     private authService: AuthService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private store: Store<AppState>
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -58,12 +65,44 @@ export class TopbarComponent implements OnInit {
   ngOnInit(): void {
     this.openMobileMenu = false;
     this.element = document.documentElement;
-    this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
+    this.syncSessionState();
     this.isScrolled = window.scrollY > 10;
     this.updateHomeRouteState();
+
+    this.subscriptions.push(
+      this.store.pipe(select(isLoggedIn)).subscribe((loggedIn) => {
+        this.isLoggedIn = !!loggedIn && !!localStorage.getItem(environment.accessTokenKey);
+        if (!this.isLoggedIn) {
+          this.isCompany = false;
+        }
+      }),
+      this.store.pipe(select(currentUser)).subscribe((user: any) => {
+        if (user) {
+          this.isCompany = user?.userType === 'company';
+        }
+      })
+    );
   }
 
-  openLoginDialog(mode: 'login' | 'register' = 'login', role: 'candidate' | 'employer' = 'candidate'): void {
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((s) => s.unsubscribe());
+  }
+
+  private syncSessionState(): void {
+    this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
+    const rawSession = localStorage.getItem(environment.userSession);
+    if (this.isLoggedIn && rawSession) {
+      try {
+        this.isCompany = JSON.parse(rawSession)?.userType === 'company';
+      } catch {
+        this.isCompany = false;
+      }
+    } else {
+      this.isCompany = false;
+    }
+  }
+
+  openLoginDialog(mode: 'login' | 'register' = 'login', role: 'job-seeker' | 'employer' = 'job-seeker'): void {
     const dialogRef = this.dialog.open(LoginDialogComponent, {
       width: '480px',
       maxWidth: '95vw',
@@ -74,7 +113,7 @@ export class TopbarComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((loggedIn) => {
       if (loggedIn) {
-        this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
+        this.syncSessionState();
       }
     });
   }
@@ -82,7 +121,7 @@ export class TopbarComponent implements OnInit {
   private updateHomeRouteState(): void {
     const url = this.router.url || '/';
     this.isHomeRoute = url === '/' || url.startsWith('/?') || url.startsWith('/#');
-    this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
+    this.syncSessionState();
   }
 
   @HostListener('window:scroll')

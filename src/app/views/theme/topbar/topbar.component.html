@@ -78,10 +78,10 @@
     </div>
 
     <div class="outer-box">
-      <a routerLink="/auth/register" class="upload-cv">Upload your CV</a>
+      <a *ngIf="!isLoggedIn || !isCompany" href="javascript:void(0)" (click)="openLoginDialog('register', 'job-seeker')" class="upload-cv">Upload your CV</a>
 
       <div class="btn-box" *ngIf="!isLoggedIn; else loggedInBox">
-        <a href="javascript:void(0)" (click)="openLoginDialog('login', 'candidate')"
+        <a href="javascript:void(0)" (click)="openLoginDialog('login', 'job-seeker')"
           class="theme-btn btn-style-three call-modal">
           Login / Register
         </a>
@@ -111,7 +111,7 @@
     <div class="nav-outer clearfix">
       <div class="outer-box">
         <div class="login-box">
-          <a href="javascript:void(0)" (click)="openLoginDialog('login', 'candidate')" aria-label="Login">
+          <a href="javascript:void(0)" (click)="openLoginDialog('login', 'job-seeker')" aria-label="Login">
             <span class="la la-user"></span>
           </a>
         </div>
@@ -146,7 +146,7 @@
         <li><a routerLink="/" (click)="closeMobileDrawer()">Candidates</a></li>
         <li><a routerLink="/" (click)="closeMobileDrawer()">Blog</a></li>
         <li *ngIf="!isLoggedIn"><a href="javascript:void(0)"
-            (click)="closeMobileDrawer(); openLoginDialog('login', 'candidate')">Login / Register</a></li>
+            (click)="closeMobileDrawer(); openLoginDialog('login', 'job-seeker')">Login / Register</a></li>
         <li *ngIf="isLoggedIn"><a routerLink="/employer/dashboard" (click)="closeMobileDrawer()">Access Dashboard</a>
         </li>
       </ul>

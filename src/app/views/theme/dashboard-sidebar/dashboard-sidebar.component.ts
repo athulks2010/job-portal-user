@@ -25,7 +25,8 @@ export class DashboardSidebarComponent {
   activeKey = 'dashboard';
 
   readonly navItems: DashboardNavItem[] = [
-    { key: 'dashboard', label: 'Dashboard', icon: 'la la-home', route: '/employer/dashboard' },
+    { key: 'dashboard', label: 'Dashboard', icon: 'la la-th-large', route: '/employer/dashboard' },
+    { key: 'home', label: 'Home', icon: 'la la-home', route: '/' },
     { key: 'company-profile', label: 'Company Profile', icon: 'la la-user-tie', route: '/employer/dashboard' },
     { key: 'post-job', label: 'Post A New Job', icon: 'la la-paper-plane', route: '/employer/dashboard' },
     { key: 'manage-jobs', label: 'Manage Jobs', icon: 'la la-briefcase', route: '/employer/dashboard' },

@@ -25,7 +25,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   loginForm: FormGroup;
   loading = false;
   passwordType: string[] = ['password'];
-  selectedRole: 'candidate' | 'employer' = 'candidate';
+  selectedRole: 'job-seeker' | 'employer' = 'job-seeker';
   DEMO: any = {};
   returnUrl: string;
   userId: string;
@@ -62,7 +62,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     const accessToken = localStorage.getItem(environment.accessTokenKey);
     const user = localStorage.getItem(environment.userSession);
     this.subscriptions.push(this.route.queryParams.subscribe(params => {
-      if (params.role === 'employer' || params.role === 'candidate') {
+      if (params.role === 'employer' || params.role === 'job-seeker') {
         this.selectedRole = params.role;
       }
       if (params.type === 'expired') {
@@ -94,7 +94,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.subscriptions.forEach(el => el.unsubscribe());
   }
 
-  selectRole(role: 'candidate' | 'employer'): void {
+  selectRole(role: 'job-seeker' | 'employer'): void {
     this.selectedRole = role;
   }
 
@@ -150,7 +150,7 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.store.dispatch(new Login({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken }));
             this.store.dispatch(new UserLoad({ user: res.data }));
             this.store.dispatch(new UserModuleLoad({ allModules: res.data.role?.modules || [] }));
-            this.router.navigateByUrl('/');
+            this.router.navigateByUrl(res.data?.userType === 'company' ? '/employer/dashboard' : '/');
             this.layoutService.showActionNotification(MessageType.success, 'Login Successful', 'Welcome to Kerala Local Jobs!');
           } else {
             this.router.navigate(['/auth/change-password'], { queryParams: { token: res.data.accessToken, type: 'first-login' } });

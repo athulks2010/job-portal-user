@@ -10,17 +10,23 @@ import { select, Store } from '@ngrx/store';
 import { AppState } from '../../../core/reducers/';
 import { isLoggedIn } from '../_selectors/auth.selectors';
 import { environment } from '../../../../environments/environment';
+import { AuthDialogService } from '../_services/auth-dialog.service';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private store: Store<AppState>, private router: Router) { }
+  constructor(
+    private store: Store<AppState>,
+    private router: Router,
+    private authDialog: AuthDialogService
+  ) { }
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
     const hasToken = !!localStorage.getItem(environment.accessTokenKey);
 
     // Token in localStorage is the source of truth on reload (NgRx starts empty otherwise).
     if (!hasToken) {
-      this.router.navigateByUrl('/auth/login');
+      this.router.navigateByUrl('/');
+      this.authDialog.open('login', 'job-seeker');
       return of(false);
     }
 
@@ -30,7 +36,8 @@ export class AuthGuard implements CanActivate {
       map(loggedIn => loggedIn || hasToken),
       tap(ok => {
         if (!ok) {
-          this.router.navigateByUrl('/auth/login');
+          this.router.navigateByUrl('/');
+          this.authDialog.open('login', 'job-seeker');
         }
       })
     );

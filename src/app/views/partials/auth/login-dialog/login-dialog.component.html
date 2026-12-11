@@ -16,12 +16,12 @@
     </h3>
     <p class="dialog-subtitle">
       <ng-container *ngIf="mode === 'login'">
-        {{ selectedRole === 'candidate'
+        {{ selectedRole === 'job-seeker'
           ? 'Sign in to apply for local jobs & track your applications'
           : 'Sign in to post jobs & manage your company applicants' }}
       </ng-container>
       <ng-container *ngIf="mode === 'register'">
-        {{ selectedRole === 'candidate'
+        {{ selectedRole === 'job-seeker'
           ? 'Quick 3-step signup to start applying for local jobs'
           : 'Register your company to post jobs & hire local talent' }}
       </ng-container>
@@ -34,9 +34,9 @@
       type="button"
       role="tab"
       class="role-tab"
-      [class.active]="selectedRole === 'candidate'"
-      [attr.aria-selected]="selectedRole === 'candidate'"
-      (click)="selectRole('candidate')"
+      [class.active]="selectedRole === 'job-seeker'"
+      [attr.aria-selected]="selectedRole === 'job-seeker'"
+      (click)="selectRole('job-seeker')"
     >
       <span class="la la-user"></span> Candidate
     </button>

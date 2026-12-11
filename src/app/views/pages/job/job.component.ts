@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { AuthDialogService } from '../../../core/auth';
 
 export type JobTypeKey = 'freelance' | 'fullTime' | 'internship' | 'partTime' | 'temporary';
 export type DatePostedKey = 'all' | 'lastHour' | 'last24Hours' | 'last7Days' | 'last14Days' | 'last30Days';
@@ -337,7 +338,11 @@ export class JobComponent implements OnInit, OnDestroy {
 
   private querySub?: Subscription;
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(private route: ActivatedRoute, private authDialog: AuthDialogService) {}
+
+  openEmployerRegister(): void {
+    this.authDialog.open('register', 'employer');
+  }
 
   ngOnInit(): void {
     this.querySub = this.route.queryParams.subscribe((params) => {

@@ -24,26 +24,31 @@
             alt="{{ _user?.name }}"
           />
           <div *ngIf="!_user?.profileImage?.imageUrl" class="profile-avatar-initial lg">
-            {{ getInitial(_user?.name) }}
+            {{ getInitial(_user) }}
           </div>
         </div>
         <div class="dropdown-user-info">
-          <h6 class="dropdown-user-name mb-1">{{ _user.name ? (_user.name | titlecase) : 'Ameen' }}</h6>
-          <span class="dropdown-user-email text-muted font-size-12 d-block mb-1">{{ _user.email || 'admin@jobsite.com' }}</span>
-          <span class="dropdown-badge-role">{{ (_user.role?.name | titlecase) || 'Super Admin' }}</span>
+          <h6 class="dropdown-user-name mb-1">{{ getDisplayName(_user) | titlecase }}</h6>
+          <span *ngIf="getDisplayEmail(_user)" class="dropdown-user-email text-muted d-block mb-1">{{ getDisplayEmail(_user) }}</span>
+          <span class="dropdown-badge-role">{{ getRoleLabel(_user) }}</span>
         </div>
       </div>
     </div>
 
     <div class="dropdown-body-links">
-      <a id="profileLink" class="dropdown-item profile-menu-item" routerLink="/profile" routerLinkActive="active">
+      <a *ngIf="!isCompany(_user)" id="profileLink" class="dropdown-item profile-menu-item" routerLink="/profile" routerLinkActive="active">
         <i class="la la-user-tie"></i>
         <span>My Profile</span>
       </a>
 
-      <a id="dashboardLink" class="dropdown-item profile-menu-item" routerLink="/employer/dashboard" routerLinkActive="active">
-        <i class="la la-home"></i>
+      <a *ngIf="isCompany(_user) && !isDashboardRoute()" id="dashboardLink" class="dropdown-item profile-menu-item" routerLink="/employer/dashboard" routerLinkActive="active">
+        <i class="la la-th-large"></i>
         <span>Access Dashboard</span>
+      </a>
+
+      <a *ngIf="isCompany(_user) && isDashboardRoute()" id="dashboardHomeLink" class="dropdown-item profile-menu-item" routerLink="/">
+        <i class="la la-home"></i>
+        <span>Home</span>
       </a>
 
       <!-- Lock Screen Option (Commented out as requested)

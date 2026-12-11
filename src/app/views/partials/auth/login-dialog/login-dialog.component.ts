@@ -12,7 +12,7 @@ import { LayoutUtilsService, MessageType } from '../../../../core/_base/crud';
 
 export interface LoginDialogData {
   mode?: 'login' | 'register';
-  role?: 'candidate' | 'employer';
+  role?: 'job-seeker' | 'employer';
 }
 
 @Component({
@@ -22,7 +22,7 @@ export interface LoginDialogData {
 })
 export class LoginDialogComponent implements OnInit, OnDestroy {
   mode: 'login' | 'register' = 'login';
-  selectedRole: 'candidate' | 'employer' = 'candidate';
+  selectedRole: 'job-seeker' | 'employer' = 'job-seeker';
   loginForm!: FormGroup;
   registerForm!: FormGroup;
   loading = false;
@@ -43,7 +43,7 @@ export class LoginDialogComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.mode = this.data?.mode === 'register' ? 'register' : 'login';
-    this.selectedRole = this.data?.role === 'employer' ? 'employer' : 'candidate';
+    this.selectedRole = this.data?.role === 'employer' ? 'employer' : 'job-seeker';
     this.initForms();
     this.applyEmployerValidators();
   }
@@ -79,7 +79,7 @@ export class LoginDialogComponent implements OnInit, OnDestroy {
     });
   }
 
-  selectRole(role: 'candidate' | 'employer'): void {
+  selectRole(role: 'job-seeker' | 'employer'): void {
     this.selectedRole = role;
     this.applyEmployerValidators();
   }
@@ -162,6 +162,9 @@ export class LoginDialogComponent implements OnInit, OnDestroy {
               'Welcome to Kerala Local Jobs!'
             );
             this.dialogRef.close(true);
+            if (res.data?.userType === 'company') {
+              this.router.navigateByUrl('/employer/dashboard');
+            }
           } else {
             this.dialogRef.close(false);
             this.router.navigate(['/auth/change-password'], {

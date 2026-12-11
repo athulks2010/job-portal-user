@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 // Components
 import { BaseComponent } from './views/theme/base/base.component';
 import { DashboardBaseComponent } from './views/theme/dashboard-base/dashboard-base.component';
+import { CompanyAuthGuard } from './core/auth';
 import { ErrorPageComponent } from './views/partials/general/error-page/error-page.component';
 
 const routes: Routes = [
@@ -39,6 +40,7 @@ const routes: Routes = [
   {
     path: 'employer',
     component: DashboardBaseComponent,
+    canActivate: [CompanyAuthGuard],
     children: [
       {
         path: 'dashboard',

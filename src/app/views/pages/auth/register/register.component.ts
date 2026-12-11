@@ -16,7 +16,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
   registerForm: FormGroup;
   loading: boolean = false;
   passwordType: string[] = ['password'];
-  selectedRole: 'candidate' | 'employer' = 'candidate';
+  selectedRole: 'job-seeker' | 'employer' = 'job-seeker';
   rawRoles: any[] = [];
   private subscriptions: Subscription[] = [];
 
@@ -33,7 +33,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.initForm();
     this.subscriptions.push(
       this.route.queryParams.subscribe((params) => {
-        if (params['role'] === 'employer' || params['role'] === 'candidate') {
+        if (params['role'] === 'employer' || params['role'] === 'job-seeker') {
           this.selectRole(params['role']);
         }
       })
@@ -77,7 +77,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
     });
   }
 
-  selectRole(role: 'candidate' | 'employer'): void {
+  selectRole(role: 'job-seeker' | 'employer'): void {
     this.selectedRole = role;
     const companyControl = this.registerForm.get('companyName');
     if (companyControl) {

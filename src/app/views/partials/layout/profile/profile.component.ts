@@ -31,15 +31,54 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  getInitial(name: string): string {
-    if (!name || !name.trim()) return 'A';
+  getDisplayName(user?: any): string {
+    const u = user || this.getSessionUser();
+    const raw = u?.name || u?.companyName || u?.fullName || u?.email?.split('@')[0];
+    return raw ? String(raw).trim() : 'Account';
+  }
+
+  getDisplayEmail(user?: any): string {
+    const u = user || this.getSessionUser();
+    return u?.email || '';
+  }
+
+  getRoleLabel(user?: any): string {
+    return this.isCompany(user) ? 'Company' : 'Candidate';
+  }
+
+  getInitial(user?: any): string {
+    const name = typeof user === 'string' ? user : this.getDisplayName(user);
+    if (!name || !name.trim()) return 'U';
     return name.trim().charAt(0).toUpperCase();
+  }
+
+  private getSessionUser(): any {
+    const rawSession = localStorage.getItem(environment.userSession);
+    if (!rawSession) return null;
+    try {
+      return JSON.parse(rawSession);
+    } catch {
+      return null;
+    }
+  }
+
+  isCompany(user?: any): boolean {
+    if (user?.userType) {
+      return user.userType === 'company';
+    }
+    return this.getSessionUser()?.userType === 'company';
+  }
+
+  isDashboardRoute(): boolean {
+    return (this.router.url || '').startsWith('/employer');
   }
 
   /**
    * Logout the user
    */
   logout() {
+    localStorage.removeItem(environment.accessTokenKey);
+    localStorage.removeItem(environment.refreshTokenKey);
     localStorage.removeItem(environment.userSession);
     this.store.dispatch(new Logout());
   }

@@ -40,7 +40,7 @@ export interface RecentApplicant {
   styleUrls: ['./employer-dashboard.component.scss']
 })
 export class EmployerDashboardComponent implements OnInit {
-  companyName = 'Invision';
+  companyName = 'Employer';
   activeSection = 'dashboard';
   mobileSidebarOpen = false;
   chartRange = '6m';
@@ -131,8 +131,10 @@ export class EmployerDashboardComponent implements OnInit {
     if (rawUser) {
       try {
         const parsed = JSON.parse(rawUser);
-        if (parsed?.name) {
-          this.companyName = parsed.name;
+        const resolvedName =
+          parsed?.name || parsed?.companyName || parsed?.fullName || parsed?.email?.split('@')[0];
+        if (resolvedName) {
+          this.companyName = resolvedName;
         }
       } catch {
         // Fallback to default company name

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { AuthDialogService } from '../../../core/auth';
 
 @Component({
   selector: 'app-dashboard-topbar',
@@ -13,7 +14,7 @@ export class DashboardTopbarComponent implements OnInit {
   isLoggedIn = false;
   userName = 'Invision';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private authDialog: AuthDialogService) {}
 
   ngOnInit(): void {
     this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
@@ -32,6 +33,10 @@ export class DashboardTopbarComponent implements OnInit {
 
   onToggleSidebar(): void {
     this.toggleSidebar.emit();
+  }
+
+  openLoginDialog(): void {
+    this.authDialog.open('login', 'employer');
   }
 
   logout(): void {
