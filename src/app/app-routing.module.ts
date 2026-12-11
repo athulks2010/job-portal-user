@@ -33,6 +33,11 @@ const routes: Routes = [
         path: 'profile',
         loadChildren: () =>
           import('./views/pages/candidate-profile/candidate-profile.module').then(m => m.CandidateProfileModule)
+      },
+      {
+        path: 'company',
+        loadChildren: () =>
+          import('./views/pages/company/company.module').then(m => m.CompanyModule)
       }
     ]
   },
