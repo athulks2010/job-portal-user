@@ -32,6 +32,7 @@ export class DashboardSidebarComponent implements OnInit, OnDestroy {
     { key: 'company-profile', label: 'Company Profile', icon: 'la la-user-tie', route: '/employer/dashboard' },
     { key: 'post-job', label: 'Post A New Job', icon: 'la la-paper-plane', route: '/employer/jobs/add' },
     { key: 'manage-jobs', label: 'Manage Jobs', icon: 'la la-briefcase', route: '/employer/jobs/listings' },
+    { key: 'draft-jobs', label: 'Draft Jobs', icon: 'la la-file-alt', route: '/employer/jobs/drafts' },
     { key: 'applicants', label: 'All Applicants', icon: 'la la-file-invoice', route: '/employer/dashboard' },
     { key: 'shortlisted', label: 'Shortlisted Resumes', icon: 'la la-bookmark', route: '/employer/dashboard' },
     { key: 'packages', label: 'Packages', icon: 'la la-box', route: '/employer/dashboard' },
@@ -82,6 +83,10 @@ export class DashboardSidebarComponent implements OnInit, OnDestroy {
       url.startsWith('/employer/job-posting')
     ) {
       this.activeKey = 'post-job';
+      return;
+    }
+    if (url.startsWith('/employer/jobs/drafts')) {
+      this.activeKey = 'draft-jobs';
       return;
     }
     if (

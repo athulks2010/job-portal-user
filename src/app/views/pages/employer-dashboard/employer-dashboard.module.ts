@@ -19,7 +19,8 @@ const routes: Routes = [
     component: JobsComponent,
     children: [
       { path: '', redirectTo: 'listings', pathMatch: 'full' },
-      { path: 'listings', component: JobsListComponent },
+      { path: 'listings', component: JobsListComponent, data: { listMode: 'published' } },
+      { path: 'drafts', component: JobsListComponent, data: { listMode: 'drafts' } },
       { path: 'add', component: JobEditViewComponent },
       { path: 'view/:id', component: JobDetailsViewComponent },
       { path: 'edit/:id', component: JobEditViewComponent }

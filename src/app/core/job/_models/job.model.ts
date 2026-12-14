@@ -52,6 +52,7 @@ export class Job {
   jobDescription?: string;
   vacanciesCount?: number;
   status?: string;
+  isDraft?: boolean;
   isFeatured?: boolean;
   expiresAt?: string;
   locations?: JobLocation[];

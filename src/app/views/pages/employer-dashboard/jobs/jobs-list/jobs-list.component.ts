@@ -1,11 +1,12 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LayoutUtilsService, MessageType, QueryParamsModel } from '../../../../../core/_base/crud';
 import { Job, JobService } from '../../../../../core/job';
 import { environment } from '../../../../../../environments/environment';
 
 type JobsViewMode = 'list' | 'grid';
+type JobsListMode = 'published' | 'drafts';
 
 @Component({
   selector: 'app-jobs-list',
@@ -14,6 +15,7 @@ type JobsViewMode = 'list' | 'grid';
 })
 export class JobsListComponent implements OnInit, OnDestroy {
   viewMode: JobsViewMode = 'list';
+  listMode: JobsListMode = 'published';
   listLoading = false;
 
   companyId = '';
@@ -27,7 +29,6 @@ export class JobsListComponent implements OnInit, OnDestroy {
 
   readonly statusOptions = [
     { value: '', label: 'All Status' },
-    { value: 'Draft', label: 'Draft' },
     { value: 'Pending_Approval', label: 'Pending Approval' },
     { value: 'Active', label: 'Active' },
     { value: 'Paused', label: 'Paused' },
@@ -39,6 +40,7 @@ export class JobsListComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
     private jobService: JobService,
     private layoutService: LayoutUtilsService
@@ -46,11 +48,33 @@ export class JobsListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.resolveCompanySession();
-    this.getJobs();
+    this.subscriptions.push(
+      this.route.data.subscribe((data) => {
+        this.listMode = data?.listMode === 'drafts' ? 'drafts' : 'published';
+        this.statusFilter = '';
+        this.pageNumber = 1;
+        this.getJobs();
+        this.cdr.detectChanges();
+      })
+    );
   }
 
   ngOnDestroy(): void {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
+  }
+
+  get pageTitle(): string {
+    return this.listMode === 'drafts' ? 'Draft Jobs' : 'Manage Jobs';
+  }
+
+  get pageSubtitle(): string {
+    return this.listMode === 'drafts'
+      ? 'Saved drafts waiting to be published'
+      : 'Review, edit, and manage your published job postings';
+  }
+
+  get isDraftsView(): boolean {
+    return this.listMode === 'drafts';
   }
 
   get showingFrom(): number {
@@ -74,8 +98,13 @@ export class JobsListComponent implements OnInit, OnDestroy {
     }
     this.listLoading = true;
     let filter = `&companyId=${this.companyId}`;
-    if (this.statusFilter) {
-      filter += `&status=${encodeURIComponent(this.statusFilter)}`;
+    if (this.listMode === 'drafts') {
+      filter += '&isDraft=true';
+    } else {
+      filter += '&isDraft=false';
+      if (this.statusFilter) {
+        filter += `&status=${encodeURIComponent(this.statusFilter)}`;
+      }
     }
     const query = new QueryParamsModel(
       filter,
@@ -102,7 +131,9 @@ export class JobsListComponent implements OnInit, OnDestroy {
           this.layoutService.showActionNotification(
             MessageType.danger,
             'Load Failed',
-            'Unable to load your job postings.'
+            this.isDraftsView
+              ? 'Unable to load draft jobs.'
+              : 'Unable to load your job postings.'
           );
         }
       )

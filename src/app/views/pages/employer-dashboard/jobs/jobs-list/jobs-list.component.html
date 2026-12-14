@@ -1,8 +1,8 @@
 <section class="user-dashboard jobs-list">
   <div class="dashboard-outer">
     <div class="upper-title-box">
-      <h3>Manage Jobs</h3>
-      <div class="text">Review, edit, and manage all jobs posted by your company</div>
+      <h3>{{ pageTitle }}</h3>
+      <div class="text">{{ pageSubtitle }}</div>
     </div>
 
     <div class="ls-widget manage-toolbar-widget">
@@ -19,7 +19,12 @@
         </div>
 
         <div class="toolbar-right">
-          <select class="custom-portal-select status-filter" [(ngModel)]="statusFilter" (ngModelChange)="onStatusFilterChange()">
+          <select
+            *ngIf="!isDraftsView"
+            class="custom-portal-select status-filter"
+            [(ngModel)]="statusFilter"
+            (ngModelChange)="onStatusFilterChange()"
+          >
             <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
           </select>
 
@@ -59,12 +64,18 @@
       <i class="bx bx-loader bx-spin"></i> Loading jobs...
     </div>
 
-    <div class="empty-state" *ngIf="!listLoading && jobs.length === 0">
-      <i class="la la-briefcase"></i>
-      <h4>No job postings yet</h4>
-      <p>Create your first opening to start receiving applications.</p>
-      <button type="button" class="theme-btn btn-style-one" (click)="openAddJob()">Post A New Job</button>
-    </div>
+      <div class="empty-state" *ngIf="!listLoading && jobs.length === 0">
+        <i class="la" [ngClass]="isDraftsView ? 'la-file-alt' : 'la-briefcase'"></i>
+        <h4>{{ isDraftsView ? 'No draft jobs' : 'No job postings yet' }}</h4>
+        <p>
+          {{ isDraftsView
+            ? 'Save a job as draft from Post A New Job to see it here.'
+            : 'Create your first opening to start receiving applications.' }}
+        </p>
+        <button type="button" class="theme-btn btn-style-one" (click)="openAddJob()">
+          {{ isDraftsView ? 'Create Draft' : 'Post A New Job' }}
+        </button>
+      </div>
 
     <!-- LIST VIEW -->
     <div class="ls-widget" *ngIf="!listLoading && jobs.length && viewMode === 'list'">

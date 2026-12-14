@@ -327,12 +327,21 @@ export class JobEditViewComponent implements OnInit, OnDestroy {
           this.cdr.detectChanges();
           const code = Number(res?.response?.code);
           if (code === 200 || code === 201 || code === 202) {
+            const savedAsDraft = String(payload?.status || '') === 'Draft';
             this.layoutService.showActionNotification(
               MessageType.success,
-              this.editingJobId ? 'Job Updated' : 'Job Created',
-              res?.data?.quotaMessage || res?.response?.message || 'Job saved successfully.'
+              savedAsDraft
+                ? 'Draft Saved'
+                : this.editingJobId
+                  ? 'Job Updated'
+                  : 'Job Created',
+              res?.data?.quotaMessage ||
+                res?.response?.message ||
+                (savedAsDraft ? 'Job saved as draft.' : 'Job saved successfully.')
             );
-            this.router.navigateByUrl('/employer/jobs/listings');
+            this.router.navigateByUrl(
+              savedAsDraft ? '/employer/jobs/drafts' : '/employer/jobs/listings'
+            );
           } else {
             this.layoutService.showActionNotification(
               MessageType.danger,
