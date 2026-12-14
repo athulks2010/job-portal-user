@@ -24,6 +24,19 @@ export class AuthService {
     return this.http.post<any>(BASE_URL + apiUrl.register, data);
   }
 
+  // Jobseeker Registration & OTP APIs
+  registerJobseeker(data: any): Observable<any> {
+    return this.http.post<any>(BASE_URL + apiUrl.jobseekerRegister, data);
+  }
+
+  verifyJobseekerOtp(data: any): Observable<any> {
+    return this.http.post<any>(BASE_URL + apiUrl.jobseekerVerifyOtp, data);
+  }
+
+  resendJobseekerOtp(data: any): Observable<any> {
+    return this.http.post<any>(BASE_URL + apiUrl.jobseekerResendOtp, data);
+  }
+
   // Forgot Password API
   forgotPassword(data: any): Observable<any> {
     return this.http.post<any>(BASE_URL + apiUrl.forgotPassword, data);

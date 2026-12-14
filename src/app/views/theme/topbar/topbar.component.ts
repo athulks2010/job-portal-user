@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Output, EventEmitter, Inject, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, Inject, HostListener, ChangeDetectorRef } from '@angular/core';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -43,7 +43,8 @@ export class TopbarComponent implements OnInit, OnDestroy {
     public loader: LoadingBarService,
     private authService: AuthService,
     private dialog: MatDialog,
-    private store: Store<AppState>
+    private store: Store<AppState>,
+    private cdr: ChangeDetectorRef
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -74,11 +75,17 @@ export class TopbarComponent implements OnInit, OnDestroy {
         this.isLoggedIn = !!loggedIn && !!localStorage.getItem(environment.accessTokenKey);
         if (!this.isLoggedIn) {
           this.isCompany = false;
+        } else {
+          this.syncSessionState();
         }
+        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       }),
       this.store.pipe(select(currentUser)).subscribe((user: any) => {
         if (user) {
           this.isCompany = user?.userType === 'company';
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         }
       })
     );

@@ -16,7 +16,7 @@
     (switchToRegister)="switchMode('register')" (closeDialog)="close()"></app-job-seeker-login>
 
   <app-job-seeker-register *ngIf="mode === 'register'" (registered)="onRegistered()"
-    (switchToLogin)="switchMode('login')"></app-job-seeker-register>
+    (loginSuccess)="onLoginSuccess()" (switchToLogin)="switchMode('login')"></app-job-seeker-register>
 
   <!-- <div class="employer-switch-box">
     <span>Are you hiring?</span>

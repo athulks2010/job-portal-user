@@ -1,4 +1,5 @@
-<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="dialog-form">
+<!-- Step 1: Sign In Form -->
+<form *ngIf="step === 'login'" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="dialog-form">
   <div class="form-group">
     <label for="jobSeekerLoginEmail">Email Address</label>
     <input
@@ -68,5 +69,47 @@
   <div class="bottom-box">
     Don't have an account?
     <button type="button" class="switch-link" (click)="switchToRegister.emit()">Register</button>
+  </div>
+</form>
+
+<!-- Step 2: Unverified Email OTP Verification -->
+<form *ngIf="step === 'otp'" [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="dialog-form">
+  <div class="otp-info-banner">
+    Your email is not yet verified. Enter the 4-digit OTP sent to <strong>{{ unverifiedEmail }}</strong> to sign in.
+  </div>
+
+  <div class="form-group">
+    <label for="jobSeekerLoginOtpInput">Verification Code (OTP)</label>
+    <input
+      id="jobSeekerLoginOtpInput"
+      type="text"
+      inputmode="numeric"
+      maxlength="4"
+      formControlName="otp"
+      class="otp-input"
+      placeholder="••••"
+      (input)="onOtpInput($event)"
+      [class.is-invalid]="hasError('otp', undefined, otpForm)"
+    />
+    <div *ngIf="hasError('otp', undefined, otpForm)" class="field-error">
+      <span *ngIf="hasError('otp', 'required', otpForm)">OTP is required</span>
+      <span *ngIf="hasError('otp', 'pattern', otpForm)">Enter the 4-digit numeric code</span>
+    </div>
+  </div>
+
+  <button type="submit" class="theme-btn btn-style-one submit-btn" [disabled]="loading || resending">
+    {{ loading ? 'Verifying...' : 'Verify & Sign In' }}
+  </button>
+
+  <div class="otp-resend-row">
+    <button
+      type="button"
+      class="switch-link"
+      [disabled]="resendCooldown > 0 || resending || loading"
+      (click)="onResendOtp()"
+    >
+      {{ resending ? 'Resending...' : (resendCooldown > 0 ? 'Resend OTP in ' + resendCooldown + 's' : 'Resend OTP') }}
+    </button>
+    <button type="button" class="pwd-link" (click)="step = 'login'">Back to Sign In</button>
   </div>
 </form>
