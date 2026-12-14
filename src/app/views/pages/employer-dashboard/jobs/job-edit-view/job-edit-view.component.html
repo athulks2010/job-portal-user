@@ -1,0 +1,249 @@
+<section class="user-dashboard job-edit-view">
+  <div class="dashboard-outer">
+    <div class="upper-title-box d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h3>{{ isEditMode ? 'Edit Job Posting' : 'Post A New Job' }}</h3>
+        <div class="text">Create and publish openings for your company</div>
+      </div>
+      <button type="button" class="theme-btn btn-style-three" (click)="cancelForm()">
+        <i class="la la-arrow-left"></i> Back
+      </button>
+    </div>
+
+    <div class="list-loading" *ngIf="loading">
+      <i class="bx bx-loader bx-spin"></i> Loading job details...
+    </div>
+
+    <div class="ls-widget" *ngIf="!loading">
+      <div class="widget-title">
+        <h4>{{ isEditMode ? 'Update Job Details' : 'Job Details' }}</h4>
+      </div>
+      <div class="widget-content">
+        <div class="post-job-steps">
+          <div class="step">
+            <span class="icon"><i class="la la-briefcase"></i></span>
+            <h5>Job Information</h5>
+          </div>
+          <div class="step">
+            <span class="icon"><i class="la la-map-marker"></i></span>
+            <h5>Location & Skills</h5>
+          </div>
+          <div class="step">
+            <span class="icon"><i class="la la-check-circle"></i></span>
+            <h5>Publish</h5>
+          </div>
+        </div>
+
+        <form class="default-form" [formGroup]="form">
+          <div class="row">
+            <div class="form-group col-lg-12">
+              <label for="jobTitle">Job Title <span class="required">*</span></label>
+              <input
+                id="jobTitle"
+                type="text"
+                formControlName="title"
+                placeholder="e.g. Senior Full-Stack Engineer"
+                [ngClass]="{ 'is-invalid': isControlHasError('title') }"
+              />
+              <div *ngIf="isControlHasError('title')" class="field-error">
+                <span *ngIf="isControlHasError('title', 'required')">
+                  <i class="fa fa-exclamation-circle"></i> Job title is required
+                </span>
+                <span *ngIf="isControlHasError('title', 'minlength')">
+                  <i class="fa fa-exclamation-circle"></i> Title must be at least 3 characters
+                </span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="workMode">Work Mode <span class="required">*</span></label>
+              <select
+                id="workMode"
+                class="custom-portal-select"
+                formControlName="workMode"
+                [ngClass]="{ 'is-invalid': isControlHasError('workMode') }"
+              >
+                <option value="">Select work mode</option>
+                <option *ngFor="let mode of workModes" [value]="mode.name">{{ mode.name }}</option>
+              </select>
+              <div *ngIf="isControlHasError('workMode', 'required')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> Work mode is required</span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="employmentType">Employment Type</label>
+              <select id="employmentType" class="custom-portal-select" formControlName="employmentType">
+                <option value="">Select employment type</option>
+                <option *ngFor="let type of employmentTypes" [value]="type.name">{{ type.name }}</option>
+              </select>
+            </div>
+
+            <div
+              class="form-group col-lg-4 col-md-12"
+              *ngFor="let level of categoryCascade; let i = index"
+            >
+              <label [attr.for]="'categoryLevel' + i">{{ level.label }}</label>
+              <select
+                [id]="'categoryLevel' + i"
+                class="custom-portal-select"
+                [ngModel]="level.selectedId"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="onCategoryCascadeChange(i, $event)"
+              >
+                <option value="">
+                  {{ i === 0 ? 'Select category' : 'Select subcategory' }}
+                </option>
+                <option *ngFor="let option of level.options" [value]="option._id">
+                  {{ option.name }}
+                </option>
+              </select>
+              <div class="field-hint" *ngIf="i === 0 && !level.selectedId">
+                Choose a category to load its subcategories.
+              </div>
+            </div>
+
+            <div class="form-group col-lg-4 col-md-12">
+              <label for="jobRoleName">Job Role</label>
+              <input id="jobRoleName" type="text" formControlName="jobRoleName" placeholder="e.g. Frontend Developer" />
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="qualificationId">Qualification</label>
+              <select
+                id="qualificationId"
+                class="custom-portal-select"
+                formControlName="qualificationId"
+              >
+                <option value="">Select qualification</option>
+                <option *ngFor="let q of qualifications" [value]="q._id">{{ q.name }}</option>
+              </select>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="noticePeriod">Notice Period</label>
+              <select id="noticePeriod" class="custom-portal-select" formControlName="noticePeriod">
+                <option value="">Select notice period</option>
+                <option *ngFor="let np of noticePeriods" [value]="np.name">{{ np.name }}</option>
+              </select>
+            </div>
+
+            <div class="form-group col-lg-4 col-md-6">
+              <label for="minExperienceYears">Min Experience (Years)</label>
+              <input id="minExperienceYears" type="number" min="0" formControlName="minExperienceYears" />
+            </div>
+
+            <div class="form-group col-lg-4 col-md-6">
+              <label for="maxExperienceYears">Max Experience (Years)</label>
+              <input id="maxExperienceYears" type="number" min="0" formControlName="maxExperienceYears" />
+            </div>
+
+            <div class="form-group col-lg-4 col-md-12 fresher-check">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="isFresher" />
+                <span>Fresher friendly</span>
+              </label>
+            </div>
+
+            <div class="form-group col-lg-4 col-md-6">
+              <label for="salaryMin">Salary Min</label>
+              <input id="salaryMin" type="number" min="0" formControlName="salaryMin" placeholder="e.g. 500000" />
+            </div>
+
+            <div class="form-group col-lg-4 col-md-6">
+              <label for="salaryMax">Salary Max</label>
+              <input id="salaryMax" type="number" min="0" formControlName="salaryMax" placeholder="e.g. 1200000" />
+            </div>
+
+            <div class="form-group col-lg-4 col-md-12">
+              <label for="vacanciesCount">Vacancies <span class="required">*</span></label>
+              <input
+                id="vacanciesCount"
+                type="number"
+                min="1"
+                formControlName="vacanciesCount"
+                [ngClass]="{ 'is-invalid': isControlHasError('vacanciesCount') }"
+              />
+              <div *ngIf="isControlHasError('vacanciesCount')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> At least 1 vacancy is required</span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="isSalaryDisclosed" />
+                <span>Disclose salary publicly</span>
+              </label>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="publishStatus">Save As</label>
+              <select id="publishStatus" class="custom-portal-select" formControlName="status">
+                <option *ngFor="let opt of publishOptions" [value]="opt.value">{{ opt.label }}</option>
+              </select>
+            </div>
+
+            <div class="form-group col-lg-12">
+              <label>Job Location</label>
+              <app-location-autocomplete
+                [initialValue]="locationDisplay"
+                placeholder="Search city or locality"
+                (locationSelected)="onLocationSelected($event)"
+              ></app-location-autocomplete>
+              <div class="location-hint" *ngIf="locationDisplay">
+                Selected: <strong>{{ locationDisplay }}</strong>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-4 col-md-12">
+              <label for="pincode">Pincode</label>
+              <input id="pincode" type="text" formControlName="pincode" placeholder="Optional pincode" />
+            </div>
+
+            <div class="form-group col-lg-8 col-md-12">
+              <label for="skillSelect">Skills</label>
+              <div class="skill-add-row">
+                <select id="skillSelect" class="custom-portal-select" [(ngModel)]="selectedSkillId" [ngModelOptions]="{standalone: true}">
+                  <option value="">Select a skill to add</option>
+                  <option *ngFor="let skill of skillsCatalog" [value]="skill._id">{{ skill.name }}</option>
+                </select>
+                <button type="button" class="theme-btn btn-style-three" (click)="addSelectedSkill()">Add</button>
+              </div>
+              <div class="skill-chips" *ngIf="selectedSkills.length">
+                <span class="skill-chip" *ngFor="let skill of selectedSkills; let i = index">
+                  {{ skill.skillName }}
+                  <button type="button" aria-label="Remove skill" (click)="removeSkill(i)">
+                    <i class="la la-times"></i>
+                  </button>
+                </span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-12">
+              <label for="jobDescription">Job Description</label>
+              <textarea
+                id="jobDescription"
+                formControlName="jobDescription"
+                rows="6"
+                placeholder="Describe responsibilities, requirements, and benefits..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="theme-btn btn-style-three" [disabled]="submitting" (click)="cancelForm()">
+              Cancel
+            </button>
+            <button type="button" class="theme-btn btn-style-three" [disabled]="submitting" (click)="onSubmit('Draft')">
+              Save Draft
+            </button>
+            <button type="button" class="theme-btn btn-style-one" [disabled]="submitting" (click)="onSubmit()">
+              <span *ngIf="!submitting">{{ isEditMode ? 'Update Job' : 'Submit Job' }}</span>
+              <span *ngIf="submitting"><i class="bx bx-loader bx-spin"></i></span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

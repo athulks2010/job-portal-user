@@ -1,0 +1,193 @@
+<section class="user-dashboard job-details-view">
+  <div class="dashboard-outer">
+    <div class="upper-title-box detail-header">
+      <div>
+        <h3>Job Details</h3>
+        <div class="text">Review your job posting information</div>
+      </div>
+      <div class="detail-actions" *ngIf="!loading && selectedJob">
+        <button
+          *ngIf="selectedJob.status === 'Draft' || selectedJob.status === 'Paused'"
+          type="button"
+          class="theme-btn btn-style-one"
+          [disabled]="statusUpdating"
+          (click)="updateStatus('Active')"
+        >
+          <i class="la la-check"></i> Publish
+        </button>
+        <button
+          *ngIf="selectedJob.status === 'Active'"
+          type="button"
+          class="theme-btn btn-style-three"
+          [disabled]="statusUpdating"
+          (click)="updateStatus('Paused')"
+        >
+          <i class="la la-pause"></i> Pause
+        </button>
+        <button type="button" class="theme-btn btn-style-one" (click)="editJob()">
+          <i class="la la-pencil"></i> Edit
+        </button>
+        <button type="button" class="theme-btn btn-style-three" (click)="goBack()">
+          <i class="la la-arrow-left"></i> Back
+        </button>
+      </div>
+      <div *ngIf="loading || !selectedJob">
+        <button type="button" class="theme-btn btn-style-three" (click)="goBack()">
+          <i class="la la-arrow-left"></i> Back
+        </button>
+      </div>
+    </div>
+
+    <div class="list-loading" *ngIf="loading">
+      <i class="bx bx-loader bx-spin"></i> Loading job details...
+    </div>
+
+    <ng-container *ngIf="!loading && selectedJob">
+      <div class="ls-widget">
+        <div class="widget-title">
+          <h4><i class="la la-briefcase"></i> Job Information</h4>
+        </div>
+        <div class="widget-content">
+          <div class="job-hero">
+            <div class="job-avatar" [ngClass]="selectedJob.colorClass">
+              <span>{{ selectedJob.avatarLetter }}</span>
+            </div>
+            <div>
+              <h4>{{ selectedJob.title }}</h4>
+              <div class="job-badges">
+                <span class="badge badge-soft">Job</span>
+                <span
+                  class="badge"
+                  [ngClass]="{
+                    'badge-success': !selectedJob.isSuspend && selectedJob.status === 'Active',
+                    'badge-warning': selectedJob.status === 'Pending_Approval' || selectedJob.status === 'Paused',
+                    'badge-danger': selectedJob.isSuspend || selectedJob.status === 'Closed' || selectedJob.status === 'Expired',
+                    'badge-secondary': selectedJob.status === 'Draft'
+                  }"
+                >
+                  {{ selectedJob.listingStatus }}
+                </span>
+                <span class="badge badge-warning" *ngIf="selectedJob.isSuspend">Suspended</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-building"></i> Company</span>
+              <span class="detail-value">{{ selectedJob.companyName || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-hashtag"></i> Reference Code</span>
+              <span class="detail-value">{{ selectedJob.jobReferenceCode || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-map-marker"></i> Location</span>
+              <span class="detail-value">{{ selectedJob.locationLabel || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-laptop"></i> Work Mode</span>
+              <span class="detail-value">{{ selectedJob.workMode || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-clock"></i> Employment Type</span>
+              <span class="detail-value">{{ selectedJob.employmentType || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-bar-chart"></i> Experience</span>
+              <span class="detail-value">{{ selectedJob.experienceLabel || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-money"></i> Salary</span>
+              <span class="detail-value">{{ selectedJob.salaryLabel || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-tags"></i> Category</span>
+              <span class="detail-value">
+                {{ selectedJob.categoryName || '-' }}
+                <span *ngIf="selectedJob.subcategoryName"> / {{ selectedJob.subcategoryName }}</span>
+              </span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-user-tie"></i> Job Role</span>
+              <span class="detail-value">{{ selectedJob.jobRoleName || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-graduation-cap"></i> Qualification</span>
+              <span class="detail-value">{{ selectedJob.qualificationName || '-' }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-users"></i> Vacancies</span>
+              <span class="detail-value">{{ selectedJob.vacanciesCount || 1 }}</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label"><i class="la la-calendar"></i> Expires At</span>
+              <span class="detail-value">{{ formatDate(selectedJob.expiresAt) }}</span>
+            </div>
+          </div>
+
+          <div class="content-panel" *ngIf="selectedJob.jobDescription">
+            <h6><i class="la la-file-text"></i> Job Description</h6>
+            <p class="job-description-text">{{ selectedJob.jobDescription }}</p>
+          </div>
+
+          <div class="content-panel" *ngIf="selectedJob.skills?.length">
+            <h6><i class="la la-tools"></i> Skills</h6>
+            <div class="skill-chips">
+              <span class="skill-chip" *ngFor="let skill of selectedJob.skills">
+                {{ skill?.skillName || skill?.name || 'Skill' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ls-widget">
+        <div class="widget-title">
+          <h4><i class="la la-layer-group"></i> Listing Snapshot</h4>
+        </div>
+        <div class="widget-content">
+          <div class="snapshot-grid">
+            <div class="snapshot-tile">
+              <div class="tile-icon icon-blue"><i class="la la-briefcase"></i></div>
+              <div>
+                <h6>{{ selectedJob.listingStatus || 'Draft' }}</h6>
+                <p>Current listing status</p>
+              </div>
+            </div>
+            <div class="snapshot-tile">
+              <div class="tile-icon icon-purple"><i class="la la-eye"></i></div>
+              <div>
+                <h6>{{ selectedJob.viewsCount || 0 }} Views</h6>
+                <p>{{ selectedJob.applicationCount || 0 }} application{{ (selectedJob.applicationCount || 0) === 1 ? '' : 's' }}</p>
+              </div>
+            </div>
+            <div class="snapshot-tile">
+              <div class="tile-icon icon-green"><i class="la la-history"></i></div>
+              <div>
+                <h6>Posted</h6>
+                <p>{{ selectedJob.createdAt ? getTimeAgo(selectedJob.createdAt) : 'No created date' }}</p>
+              </div>
+            </div>
+            <div class="snapshot-tile">
+              <div class="tile-icon icon-amber"><i class="la la-calendar-check"></i></div>
+              <div>
+                <h6>Created On</h6>
+                <p>{{ formatDate(selectedJob.createdAt) }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <div class="empty-state" *ngIf="!loading && !selectedJob">
+      <i class="la la-briefcase"></i>
+      <h4>Job Not Found</h4>
+      <p>Unable to display job details.</p>
+      <button type="button" class="theme-btn btn-style-one" (click)="closeJobDetails()">
+        Back to Jobs
+      </button>
+    </div>
+  </div>
+</section>
