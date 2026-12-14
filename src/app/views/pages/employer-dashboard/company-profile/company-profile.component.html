@@ -1,0 +1,247 @@
+<section class="user-dashboard company-profile-view">
+  <div class="dashboard-outer">
+    <div class="upper-title-box">
+      <h3>Company Profile</h3>
+      <div class="text">Manage your company details visible to job seekers</div>
+    </div>
+
+    <div class="list-loading" *ngIf="loading">
+      <i class="bx bx-loader bx-spin"></i> Loading company profile...
+    </div>
+
+    <div class="ls-widget" *ngIf="!loading">
+      <div class="widget-title d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h4>Profile Details</h4>
+        <span class="kyc-badge" *ngIf="kycStatus" [attr.data-status]="kycStatus">
+          KYC: {{ kycStatus }}
+        </span>
+      </div>
+
+      <div class="widget-content">
+        <form class="default-form" [formGroup]="form" (ngSubmit)="submit()">
+          <div class="row">
+            <div class="form-group col-lg-12">
+              <label>Company Logo</label>
+              <div class="logo-row">
+                <div class="logo-preview" *ngIf="logoPreviewUrl; else logoPlaceholder">
+                  <img [src]="logoPreviewUrl" alt="Company logo" />
+                </div>
+                <ng-template #logoPlaceholder>
+                  <div class="logo-preview placeholder">
+                    <i class="la la-image"></i>
+                  </div>
+                </ng-template>
+                <div class="logo-actions">
+                  <label class="theme-btn btn-style-three logo-upload-btn" [class.disabled]="uploadingLogo">
+                    <i class="la la-upload"></i>
+                    {{ uploadingLogo ? 'Uploading...' : 'Upload Logo' }}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      [disabled]="uploadingLogo"
+                      (change)="onLogoSelected($event)"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    class="theme-btn btn-style-three"
+                    *ngIf="logoId || logoPreviewUrl"
+                    (click)="clearLogo()"
+                  >
+                    Remove
+                  </button>
+                  <p class="field-hint">PNG or JPG. Stored via file upload; saved as logo id on profile.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="companyName">Company Name <span class="required">*</span></label>
+              <input
+                id="companyName"
+                type="text"
+                formControlName="companyName"
+                placeholder="e.g. Acme Corp"
+                [ngClass]="{ 'is-invalid': isControlHasError('companyName') }"
+              />
+              <div *ngIf="isControlHasError('companyName', 'required')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> Company name is required</span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="email">Login Email <span class="required">*</span></label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="company@example.com"
+                [ngClass]="{ 'is-invalid': isControlHasError('email') }"
+              />
+              <div *ngIf="isControlHasError('email')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> Valid email is required</span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="website">Website</label>
+              <input id="website" type="text" formControlName="website" placeholder="https://example.com" />
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="companySize">Company Size</label>
+              <select id="companySize" class="custom-portal-select" formControlName="companySize">
+                <option value="">Select company size</option>
+                <option *ngFor="let size of companySizeOptions" [value]="size">{{ size }}</option>
+              </select>
+            </div>
+
+            <div class="form-group col-lg-3 col-md-4">
+              <label for="mobileCountryCode">Mobile Code</label>
+              <input id="mobileCountryCode" type="text" formControlName="mobileCountryCode" placeholder="91" />
+            </div>
+
+            <div class="form-group col-lg-3 col-md-8">
+              <label for="mobileNumber">Company Mobile</label>
+              <input id="mobileNumber" type="text" formControlName="mobileNumber" placeholder="9876543210" />
+            </div>
+
+            <div class="form-group col-lg-12">
+              <label for="description">About Company</label>
+              <textarea
+                id="description"
+                formControlName="description"
+                rows="4"
+                placeholder="Brief description of your company"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="section-divider">
+            <h5>Address</h5>
+          </div>
+        
+          <div class="row" formGroupName="address">
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="city">City <span class="required">*</span></label>
+              <select
+                id="city"
+                class="custom-portal-select"
+                formControlName="city"
+                [ngClass]="{ 'is-invalid': isControlHasError('address.city') }"
+              >
+                <option value="">Select city</option>
+                <option *ngFor="let city of cities" [value]="city._id">{{ city.name }}</option>
+              </select>
+              <div *ngIf="isControlHasError('address.city', 'required')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> City is required</span>
+              </div>
+            </div>
+  
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="location">Location</label>
+              <input
+                id="location"
+                type="text"
+                formControlName="location"
+                placeholder="Enter location / locality"
+              />
+            </div>
+            <div class="form-group col-lg-12">
+              <label for="line1">Address Line 1 <span class="required">*</span></label>
+              <input
+                id="line1"
+                type="text"
+                formControlName="line1"
+                placeholder="Street address"
+                [ngClass]="{ 'is-invalid': isControlHasError('address.line1') }"
+              />
+              <div *ngIf="isControlHasError('address.line1', 'required')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> Address is required</span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="line2">Address Line 2</label>
+              <input id="line2" type="text" formControlName="line2" placeholder="Suite, floor, etc." />
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="zip">ZIP / PIN</label>
+              <input id="zip" type="text" formControlName="zip" placeholder="500001" />
+            </div>
+
+
+          </div>
+
+          <div class="section-divider">
+            <h5>Contact Person</h5>
+          </div>
+
+          <div class="row" formGroupName="contactPerson">
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="contactName">Name <span class="required">*</span></label>
+              <input
+                id="contactName"
+                type="text"
+                formControlName="name"
+                placeholder="Contact person name"
+                [ngClass]="{ 'is-invalid': isControlHasError('contactPerson.name') }"
+              />
+              <div *ngIf="isControlHasError('contactPerson.name', 'required')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> Name is required</span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-6 col-md-12">
+              <label for="contactEmail">Email <span class="required">*</span></label>
+              <input
+                id="contactEmail"
+                type="email"
+                formControlName="email"
+                placeholder="contact@example.com"
+                [ngClass]="{ 'is-invalid': isControlHasError('contactPerson.email') }"
+              />
+              <div *ngIf="isControlHasError('contactPerson.email')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> Valid email is required</span>
+              </div>
+            </div>
+
+            <div class="form-group col-lg-3 col-md-4">
+              <label for="phoneCountryCode">Phone Code <span class="required">*</span></label>
+              <input
+                id="phoneCountryCode"
+                type="text"
+                formControlName="phoneCountryCode"
+                placeholder="91"
+                [ngClass]="{ 'is-invalid': isControlHasError('contactPerson.phoneCountryCode') }"
+              />
+            </div>
+
+            <div class="form-group col-lg-3 col-md-8">
+              <label for="phoneNumber">Phone Number <span class="required">*</span></label>
+              <input
+                id="phoneNumber"
+                type="text"
+                formControlName="phoneNumber"
+                placeholder="9876543210"
+                [ngClass]="{ 'is-invalid': isControlHasError('contactPerson.phoneNumber') }"
+              />
+              <div *ngIf="isControlHasError('contactPerson.phoneNumber')" class="field-error">
+                <span><i class="fa fa-exclamation-circle"></i> Phone number is required</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="theme-btn btn-style-one" [disabled]="submitting || uploadingLogo">
+              <i class="la la-save"></i>
+              {{ submitting ? 'Saving...' : 'Save Profile' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

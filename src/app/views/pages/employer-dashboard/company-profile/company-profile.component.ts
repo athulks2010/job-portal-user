@@ -1,0 +1,373 @@
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { LayoutUtilsService, MessageType } from '../../../../core/_base/crud';
+import { ProfileService } from '../../../../core/profile';
+import { CitiesService } from '../../../../core/location';
+import { UploadService } from '../../../../core/upload/_services/upload.service';
+
+@Component({
+  selector: 'app-company-profile',
+  templateUrl: './company-profile.component.html',
+  styleUrls: ['./company-profile.component.scss']
+})
+export class CompanyProfileComponent implements OnInit, OnDestroy {
+  form!: FormGroup;
+  loading = false;
+  submitting = false;
+  uploadingLogo = false;
+
+  kycStatus = '';
+  logoId = '';
+  logoPreviewUrl = '';
+  cities: any[] = [];
+
+  readonly companySizeOptions = [
+    '1-10',
+    '11-50',
+    '51-200',
+    '201-500',
+    '501-1000',
+    '1000+'
+  ];
+
+  private subscriptions: Subscription[] = [];
+
+  constructor(
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef,
+    private profileService: ProfileService,
+    private citiesService: CitiesService,
+    private uploadService: UploadService,
+    private layoutService: LayoutUtilsService
+  ) {}
+
+  ngOnInit(): void {
+    this.initForm();
+    this.loadCities();
+    this.loadProfile();
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
+  }
+
+  initForm(): void {
+    this.form = this.fb.group({
+      companyName: ['', Validators.compose([Validators.required, Validators.minLength(2)])],
+      email: ['', Validators.compose([Validators.required, Validators.email])],
+      website: [''],
+      companySize: [''],
+      description: [''],
+      mobileCountryCode: ['91'],
+      mobileNumber: [''],
+      address: this.fb.group({
+        line1: ['', Validators.required],
+        line2: [''],
+        city: ['', Validators.required],
+        location: [''],
+        zip: ['']
+      }),
+      contactPerson: this.fb.group({
+        name: ['', Validators.required],
+        email: ['', Validators.compose([Validators.required, Validators.email])],
+        phoneCountryCode: ['91', Validators.required],
+        phoneNumber: ['', Validators.compose([Validators.required, Validators.minLength(6)])]
+      })
+    });
+  }
+
+  loadProfile(): void {
+    this.loading = true;
+    this.subscriptions.push(
+      this.profileService.getMyProfile().subscribe({
+        next: (res) => {
+          this.loading = false;
+          if (res?.response?.code === 200 || res?.response?.code === 202) {
+            this.patchProfile(res.data || res);
+          } else if (res?.companyName || res?._id) {
+            this.patchProfile(res);
+          } else {
+            this.layoutService.showActionNotification(
+              MessageType.danger,
+              'Profile',
+              res?.message || 'Unable to load company profile'
+            );
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.loading = false;
+          this.layoutService.showActionNotification(
+            MessageType.danger,
+            'Profile',
+            err?.error?.message || 'Unable to load company profile'
+          );
+          this.cdr.detectChanges();
+        }
+      })
+    );
+  }
+
+  onLogoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input?.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      this.layoutService.showActionNotification(MessageType.danger, 'Logo', 'Please select an image file');
+      input.value = '';
+      return;
+    }
+
+    this.uploadingLogo = true;
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folderName', 'company/logo');
+
+    this.subscriptions.push(
+      this.uploadService.uploadFile(formData).subscribe({
+        next: (res) => {
+          this.uploadingLogo = false;
+          if (res?.response?.code === 201 || res?.response?.code === 200) {
+            const uploaded = Array.isArray(res.data) ? res.data[0] : res.data;
+            this.logoId = uploaded?._id || '';
+            this.logoPreviewUrl = uploaded?.url || uploaded?.fileUrl || '';
+            if (this.logoId && !this.logoPreviewUrl) {
+              this.resolveLogoPreview(this.logoId);
+            }
+            this.layoutService.showActionNotification(MessageType.success, 'Logo', 'Logo uploaded');
+          } else {
+            this.layoutService.showActionNotification(
+              MessageType.danger,
+              'Logo',
+              res?.message || 'Logo upload failed'
+            );
+          }
+          input.value = '';
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.uploadingLogo = false;
+          input.value = '';
+          this.layoutService.showActionNotification(
+            MessageType.danger,
+            'Logo',
+            err?.error?.message || 'Logo upload failed'
+          );
+          this.cdr.detectChanges();
+        }
+      })
+    );
+  }
+
+  clearLogo(): void {
+    this.logoId = '';
+    this.logoPreviewUrl = '';
+  }
+
+  submit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.layoutService.showActionNotification(
+        MessageType.danger,
+        'Validation',
+        'Please fill all required fields'
+      );
+      return;
+    }
+
+    const raw = this.form.getRawValue();
+    const payload: Record<string, any> = {
+      companyName: (raw.companyName || '').trim(),
+      email: (raw.email || '').trim().toLowerCase(),
+      website: (raw.website || '').trim(),
+      companySize: raw.companySize || undefined,
+      description: (raw.description || '').trim(),
+      address: {
+        line1: (raw.address.line1 || '').trim(),
+        line2: (raw.address.line2 || '').trim() || undefined,
+        city: raw.address.city || undefined,
+        location: (raw.address.location || '').trim() || undefined,
+        zip: (raw.address.zip || '').trim() || undefined
+      },
+      contactPerson: {
+        name: (raw.contactPerson.name || '').trim(),
+        email: (raw.contactPerson.email || '').trim().toLowerCase(),
+        phone: {
+          countryCode: String(raw.contactPerson.phoneCountryCode || '91').trim(),
+          number: String(raw.contactPerson.phoneNumber || '').trim()
+        }
+      }
+    };
+
+    if (raw.mobileNumber) {
+      payload.mobileNumber = {
+        countryCode: String(raw.mobileCountryCode || '91').trim(),
+        number: String(raw.mobileNumber).trim()
+      };
+    }
+
+    if (this.logoId) {
+      payload.logo = this.logoId;
+    }
+
+    this.submitting = true;
+    this.subscriptions.push(
+      this.profileService.updateMyProfile(payload).subscribe({
+        next: (res) => {
+          this.submitting = false;
+          if (
+            res?.response?.code === 200 ||
+            res?.response?.code === 202 ||
+            res?.companyName ||
+            res?._id
+          ) {
+            this.layoutService.showActionNotification(
+              MessageType.success,
+              'Profile',
+              res?.message || 'Company profile updated successfully'
+            );
+            const data = res?.data || res;
+            if (data?.companyName) {
+              this.patchProfile(data);
+            }
+          } else {
+            this.layoutService.showActionNotification(
+              MessageType.danger,
+              'Profile',
+              res?.message || 'Unable to update company profile'
+            );
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.submitting = false;
+          this.layoutService.showActionNotification(
+            MessageType.danger,
+            'Profile',
+            err?.error?.message || 'Unable to update company profile'
+          );
+          this.cdr.detectChanges();
+        }
+      })
+    );
+  }
+
+  isControlHasError(controlPath: string, validationType?: string): boolean {
+    const control = this.form.get(controlPath);
+    if (!control) {
+      return false;
+    }
+    const touched = control.dirty || control.touched;
+    if (!touched) {
+      return false;
+    }
+    if (!validationType) {
+      return control.invalid;
+    }
+    return control.hasError(validationType);
+  }
+
+  private patchProfile(profile: any): void {
+    const address = profile?.address || {};
+    const contact = profile?.contactPerson || {};
+    const phone = contact?.phone || {};
+    const mobile = profile?.mobileNumber || {};
+
+    this.kycStatus = profile?.kycStatus || '';
+    this.logoId = typeof profile?.logo === 'string' ? profile.logo : profile?.logo?._id || '';
+    this.logoPreviewUrl = profile?.logoUrl || '';
+
+    this.form.patchValue(
+      {
+        companyName: profile?.companyName || '',
+        email: profile?.email || '',
+        website: profile?.website || '',
+        companySize: profile?.companySize || '',
+        description: profile?.description || '',
+        mobileCountryCode: mobile?.countryCode || '91',
+        mobileNumber: mobile?.number || '',
+        address: {
+          line1: address?.line1 || '',
+          line2: address?.line2 || '',
+          city: this.asId(address?.city),
+          location: address?.location || '',
+          zip: address?.zip || ''
+        },
+        contactPerson: {
+          name: contact?.name || '',
+          email: contact?.email || '',
+          phoneCountryCode: phone?.countryCode || '91',
+          phoneNumber: phone?.number || ''
+        }
+      },
+      { emitEvent: false }
+    );
+
+    if (this.logoId && !this.logoPreviewUrl) {
+      this.resolveLogoPreview(this.logoId);
+    }
+  }
+
+  private loadCities(): void {
+    this.subscriptions.push(
+      this.citiesService.getCities(null).subscribe({
+        next: (res) => {
+          this.cities = this.extractItems(res).sort((a, b) =>
+            String(a?.name || '').localeCompare(String(b?.name || ''))
+          );
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.cities = [];
+        }
+      })
+    );
+  }
+
+  private extractItems(res: any): any[] {
+    if (Array.isArray(res?.data?.items)) {
+      return res.data.items;
+    }
+    if (Array.isArray(res?.data)) {
+      return res.data;
+    }
+    if (Array.isArray(res?.items)) {
+      return res.items;
+    }
+    return [];
+  }
+
+  private asId(value: any): string {
+    if (!value) {
+      return '';
+    }
+    if (typeof value === 'string') {
+      return value;
+    }
+    return value._id || '';
+  }
+
+  private resolveLogoPreview(fileUploadId: string): void {
+    this.subscriptions.push(
+      this.uploadService.getUploadedFile(fileUploadId).subscribe({
+        next: (res) => {
+          const data = res?.data || res;
+          this.logoPreviewUrl =
+            data?.url ||
+            data?.fileUrl ||
+            data?.presignedUrl ||
+            (typeof data === 'string' ? data : '') ||
+            '';
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.logoPreviewUrl = '';
+        }
+      })
+    );
+  }
+}

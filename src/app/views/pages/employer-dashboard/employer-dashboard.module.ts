@@ -8,11 +8,16 @@ import { JobsComponent } from './jobs/jobs.component';
 import { JobsListComponent } from './jobs/jobs-list/jobs-list.component';
 import { JobEditViewComponent } from './jobs/job-edit-view/job-edit-view.component';
 import { JobDetailsViewComponent } from './jobs/job-details-view/job-details-view.component';
+import { CompanyProfileComponent } from './company-profile/company-profile.component';
 
 const routes: Routes = [
   {
     path: 'dashboard',
     component: EmployerDashboardComponent
+  },
+  {
+    path: 'company-profile',
+    component: CompanyProfileComponent
   },
   {
     path: 'jobs',
@@ -39,6 +44,7 @@ const routes: Routes = [
 @NgModule({
   declarations: [
     EmployerDashboardComponent,
+    CompanyProfileComponent,
     JobsComponent,
     JobsListComponent,
     JobEditViewComponent,
