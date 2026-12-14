@@ -31,6 +31,8 @@ export const apiUrl = {
   jobRenew: '/job/renew',
   jobCompanyReview: '/job/company-review',
   getAllJobs: '/job/all',
+  jobBrowse: '/job/browse',
+  jobBrowseSingle: '/job/browse/single',
   jobsNearby: '/job/nearby',
   getAllJobRoles: '/job-role/all',
   jobRoleCreate: '/job-role/create',
