@@ -1,0 +1,39 @@
+<form class="resume-card resume-form" (ngSubmit)="addResume()">
+  <h2>Add resume</h2>
+  <label for="resumeTitle">Job title</label>
+  <input id="resumeTitle" type="text" name="title" [(ngModel)]="title" maxlength="120" placeholder="Example: Frontend Developer" [disabled]="saving || uploadingFile" />
+  <label for="resumeFile">Resume file</label>
+  <input id="resumeFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="onFileSelected($event)" [disabled]="saving || uploadingFile" />
+  <p class="file-name" *ngIf="uploadingFile">Uploading {{ selectedFileName }}…</p>
+  <p class="file-name" *ngIf="!uploadingFile && fileUploadId">{{ selectedFileName }} uploaded</p>
+  <p class="form-error" *ngIf="formError">{{ formError }}</p>
+  <button type="submit" class="theme-btn btn-style-one" [disabled]="saving || uploadingFile">{{ saving ? 'Saving…' : 'Add resume' }}</button>
+</form>
+
+<div class="resume-card">
+  <h2>Your resumes</h2>
+  <p class="status" *ngIf="loading">Loading resumes…</p>
+  <p class="form-error" *ngIf="error">{{ error }}</p>
+  <p class="status" *ngIf="!loading && !error && !resumes.length">No resumes yet. Add one with a job title and a file.</p>
+  <ul class="resume-list" *ngIf="resumes.length">
+    <li *ngFor="let resume of resumes">
+      <div class="resume-copy">
+        <strong>{{ resume.title }}</strong>
+        <span *ngIf="resume.isDefault" class="badge">Default</span>
+        <p>
+          {{ resume.fileName || 'Resume file' }}
+          <span *ngIf="fileSizeLabel(resume.fileSize)"> · {{ fileSizeLabel(resume.fileSize) }}</span>
+        </p>
+      </div>
+      <div class="resume-actions">
+        <button type="button" class="link-btn" *ngIf="!resume.isDefault" (click)="setDefaultResume(resume)" [disabled]="!!defaultingId">
+          {{ defaultingId === resume.id ? 'Saving…' : 'Set as default' }}
+        </button>
+        <a *ngIf="resume.fileUrl" [href]="resume.fileUrl" target="_blank" rel="noopener">View</a>
+        <button type="button" class="link-btn" (click)="deleteResume(resume)" [disabled]="deletingId === resume.id">
+          {{ deletingId === resume.id ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </li>
+  </ul>
+</div>

@@ -1,0 +1,58 @@
+<form class="resume-card resume-form" (ngSubmit)="save()">
+  <h2>Education</h2>
+  <p class="status" *ngIf="infoLoading">Loading your education…</p>
+  <p class="status" *ngIf="!infoLoading && !profile.education.length">No education added yet.</p>
+  <div class="entry" *ngFor="let row of profile.education; let i = index">
+    <div class="entry-head">
+      <strong>Education {{ i + 1 }}</strong>
+      <button type="button" class="link-btn" (click)="removeEducation(i)">Remove</button>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Qualification</label>
+        <input type="text" [name]="'eduQual' + i" [(ngModel)]="row.qualification" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>Institution</label>
+        <input type="text" [name]="'eduInst' + i" [(ngModel)]="row.institutionName" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>University or board</label>
+        <input type="text" [name]="'eduBoard' + i" [(ngModel)]="row.universityOrBoard" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>Specialization</label>
+        <input type="text" [name]="'eduSpec' + i" [(ngModel)]="row.specialization" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>Start year</label>
+        <input type="number" [name]="'eduStart' + i" [(ngModel)]="row.startYear" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>End year</label>
+        <input type="number" [name]="'eduEnd' + i" [(ngModel)]="row.endYear" [disabled]="infoSaving || row.isCurrentlyStudying" />
+      </div>
+      <div class="field">
+        <label>Mark type</label>
+        <select [name]="'eduMarkType' + i" [(ngModel)]="row.markType" [disabled]="infoSaving">
+          <option value="">Select</option>
+          <option *ngFor="let markType of markTypes" [value]="markType">{{ markType }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Mark</label>
+        <input type="number" [name]="'eduMark' + i" [(ngModel)]="row.markValue" [disabled]="infoSaving" />
+      </div>
+      <div class="field field-wide">
+        <label class="check">
+          <input type="checkbox" [name]="'eduCurrent' + i" [(ngModel)]="row.isCurrentlyStudying" [disabled]="infoSaving" />
+          Currently studying
+        </label>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="link-btn add-row" (click)="addEducation()">Add education</button>
+  <p class="form-error" *ngIf="infoError">{{ infoError }}</p>
+  <p class="file-name" *ngIf="infoMessage">{{ infoMessage }}</p>
+  <button type="submit" class="theme-btn btn-style-one" [disabled]="infoSaving || infoLoading">{{ infoSaving ? 'Saving…' : 'Save education' }}</button>
+</form>
