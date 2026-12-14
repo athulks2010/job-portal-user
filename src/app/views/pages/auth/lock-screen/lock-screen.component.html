@@ -1,12 +1,8 @@
 <div class="login-form default-form">
   <div class="form-inner">
     <div class="user-thumb text-center mb-4">
-      <img
-        src="{{user?.profileImageId ? user?.profileImageId : '/assets/images/icons/profile.png'}}"
-        class="rounded-circle img-thumbnail avatar-md"
-        alt=""
-        style="width: 80px; height: 80px; object-fit: cover;"
-      />
+      <img src="{{user?.profileImageId ? user?.profileImageId : '/assets/images/icons/profile.png'}}"
+        class="rounded-circle img-thumbnail avatar-md" alt="" style="width: 80px; height: 80px; object-fit: cover;" />
       <h5 class="font-size-16 mt-3 mb-1" style="color: #202124; font-weight: 600;">
         {{ user.name ? 'Hi ' + (user.name | titlecase) : 'Hi Administrator'}}
       </h5>
@@ -18,14 +14,10 @@
       <div class="form-group">
         <label for="passwordInput">Password</label>
         <div class="password-wrapper">
-          <input
-            id="passwordInput"
-            type="{{passwordType[0]}}"
-            formControlName="password"
-            placeholder="Enter Your Password"
-            [ngClass]="{ 'is-invalid': isControlHasError('password') }"
-          />
-          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword(0)" aria-label="Toggle password visibility">
+          <input id="passwordInput" type="{{passwordType[0]}}" formControlName="password"
+            placeholder="Enter Your Password" [ngClass]="{ 'is-invalid': isControlHasError('password') }" />
+          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword(0)"
+            aria-label="Toggle password visibility">
             <i class="fa fa-{{passwordType[0] === 'text' ? 'eye-slash' : 'eye'}}"></i>
           </a>
         </div>
@@ -37,13 +29,8 @@
       </div>
 
       <div class="form-group mt-4">
-        <button
-          id="unlockButton"
-          type="button"
-          class="theme-btn btn-style-one"
-          (click)="onSubmit()"
-          [disabled]="loading"
-        >
+        <button id="unlockButton" type="button" class="theme-btn btn-style-one" (click)="onSubmit()"
+          [disabled]="loading">
           <span *ngIf="!loading">Unlock</span>
           <span *ngIf="loading" class="loading-state">
             <i class="bx bx-loader bx-spin"></i>
@@ -53,7 +40,7 @@
 
       <div class="bottom-box">
         <div class="text">
-          Not you? <a href="javascript:void(0)" routerLink="/auth/login">Log In</a> with a different account
+          Not you? <a href="javascript:void(0)" routerLink="/">Log In</a> with a different account
         </div>
       </div>
 

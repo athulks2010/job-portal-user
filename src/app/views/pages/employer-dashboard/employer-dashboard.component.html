@@ -1,0 +1,165 @@
+<section class="user-dashboard">
+  <div class="dashboard-outer">
+    <!-- Greeting -->
+    <div class="upper-title-box">
+      <h3>Howdy, {{ companyName }}!</h3>
+      <div class="text">Ready to jump back in?</div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row stats-row">
+      <div class="ui-block col-xl-3 col-lg-6 col-md-6 col-sm-12" *ngFor="let stat of stats">
+        <div class="ui-item" [ngClass]="'ui-' + stat.variant">
+          <div class="left">
+            <i class="icon" [ngClass]="stat.icon"></i>
+          </div>
+          <div class="right">
+            <h4>{{ stat.value }}</h4>
+            <p>{{ stat.label }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart + Notifications -->
+    <div class="row">
+      <div class="col-xl-7 col-lg-12">
+        <div class="graph-widget ls-widget">
+          <div class="widget-title">
+            <h4>Your Profile Views</h4>
+            <div class="select-wrap">
+              <select [(ngModel)]="chartRange" aria-label="Profile views range">
+                <option value="6m">Last 6 Months</option>
+                <option value="12m">Last 12 Months</option>
+              </select>
+              <span class="la la-angle-down select-arrow" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="widget-content">
+            <svg viewBox="0 0 620 265" class="profile-views-chart" role="img" aria-label="Profile views chart">
+              <g *ngFor="let tick of [400, 350, 300, 250, 200, 150, 100]; let i = index">
+                <text x="36" [attr.y]="22 + i * 34" text-anchor="end" class="chart-axis-label">
+                  {{ tick }}
+                </text>
+                <line
+                  x1="48"
+                  x2="596"
+                  [attr.y1]="18 + i * 34"
+                  [attr.y2]="18 + i * 34"
+                  class="chart-grid-line"
+                />
+              </g>
+
+              <path [attr.d]="chartPath" class="chart-line" fill="none" />
+
+              <g *ngFor="let pt of chartPoints">
+                <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4.5" class="chart-dot">
+                  <title>{{ pt.month }}: {{ pt.value }} views</title>
+                </circle>
+                <text [attr.x]="pt.x" y="250" text-anchor="middle" class="chart-axis-label">
+                  {{ pt.month }}
+                </text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-5 col-lg-12">
+        <div class="notification-widget ls-widget">
+          <div class="widget-title">
+            <h4>Notifications</h4>
+          </div>
+          <div class="widget-content">
+            <ul class="notification-list">
+              <li *ngFor="let item of notifications" [class.success]="item.variant === 'success'">
+                <span class="icon la la-briefcase"></span>
+                <div class="notif-text">
+                  <strong>{{ item.name }}</strong> applied for a job
+                  <span class="colored">{{ item.role }}</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Applicants -->
+      <div class="col-lg-12">
+        <div class="applicants-widget ls-widget">
+          <div class="widget-title">
+            <h4>Recent Applicants</h4>
+          </div>
+          <div class="widget-content">
+            <div class="row">
+              <div
+                class="candidate-block-three col-lg-6 col-md-12 col-sm-12"
+                *ngFor="let applicant of recentApplicants"
+              >
+                <div class="inner-box">
+                  <div class="content">
+                    <span class="candidate-avatar" [ngClass]="'badge-' + applicant.badgeVariant">
+                      {{ applicant.initials }}
+                    </span>
+                    <h4 class="name">
+                      <a href="javascript:void(0)">{{ applicant.name }}</a>
+                    </h4>
+                    <ul class="candidate-info">
+                      <li class="designation">{{ applicant.designation }}</li>
+                      <li><span class="icon la la-map-marker"></span> {{ applicant.location }}</li>
+                      <li><span class="icon la la-wallet"></span> {{ applicant.rate }}</li>
+                    </ul>
+                    <ul class="post-tags">
+                      <li *ngFor="let tag of applicant.tags">{{ tag }}</li>
+                    </ul>
+                  </div>
+
+                  <div class="option-box">
+                    <ul class="option-list">
+                      <li>
+                        <button type="button" title="View Application">
+                          <span class="la la-eye"></span>
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          title="Approve Application"
+                          [class.active-approve]="applicant.status === 'approved'"
+                          (click)="approveApplicant(applicant)"
+                        >
+                          <span class="la la-check"></span>
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          title="Reject Application"
+                          [class.active-reject]="applicant.status === 'rejected'"
+                          (click)="rejectApplicant(applicant)"
+                        >
+                          <span class="la la-times-circle"></span>
+                        </button>
+                      </li>
+                      <li>
+                        <button type="button" title="Delete Application" (click)="deleteApplicant(applicant.id)">
+                          <span class="la la-trash"></span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Dashboard Copyright -->
+    <div class="dashboard-copyright">
+      © 2026 Kerala Local Jobs. All Rights Reserved.
+    </div>
+  </div>
+</section>

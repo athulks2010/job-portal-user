@@ -17,6 +17,9 @@ import { BaseComponent } from './base/base.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { TopbarComponent } from './topbar/topbar.component';
 import { FooterComponent } from './footer/footer.component';
+import { DashboardBaseComponent } from './dashboard-base/dashboard-base.component';
+import { DashboardTopbarComponent } from './dashboard-topbar/dashboard-topbar.component';
+import { DashboardSidebarComponent } from './dashboard-sidebar/dashboard-sidebar.component';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { CustomLoaderService } from 'src/app/core/_base/layout/services/custom-loader.service';
@@ -28,6 +31,9 @@ import { CustomLoaderService } from 'src/app/core/_base/layout/services/custom-l
     SidebarComponent,
     TopbarComponent,
     FooterComponent,
+    DashboardBaseComponent,
+    DashboardTopbarComponent,
+    DashboardSidebarComponent,
   ],
   imports: [
     CommonModule,
@@ -54,6 +60,9 @@ import { CustomLoaderService } from 'src/app/core/_base/layout/services/custom-l
     SidebarComponent,
     TopbarComponent,
     FooterComponent,
+    DashboardBaseComponent,
+    DashboardTopbarComponent,
+    DashboardSidebarComponent,
   ],
 })
 

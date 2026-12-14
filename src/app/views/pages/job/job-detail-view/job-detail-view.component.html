@@ -183,7 +183,7 @@
                     {{ job.companyCode }}
                   </div>
                   <h5 class="company-name">{{ job.company }}</h5>
-                  <a href="javascript:void(0)" class="profile-link">View company profile</a>
+                  <a [routerLink]="['/company', job.id]" class="profile-link">View company profile</a>
                 </div>
 
                 <ul class="company-info">

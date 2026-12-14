@@ -1,0 +1,13 @@
+<div class="dashboard-shell">
+  <app-dashboard-topbar (toggleSidebar)="onToggleSidebar()"></app-dashboard-topbar>
+
+  <app-dashboard-sidebar
+    [collapsed]="sidebarCollapsed"
+    [mobileOpen]="mobileSidebarOpen"
+    (closeMobile)="mobileSidebarOpen = false"
+  ></app-dashboard-sidebar>
+
+  <main class="dashboard-shell-content" [class.sidebar-collapsed]="sidebarCollapsed">
+    <router-outlet></router-outlet>
+  </main>
+</div>

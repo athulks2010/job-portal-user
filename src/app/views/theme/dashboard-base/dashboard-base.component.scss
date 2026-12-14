@@ -1,0 +1,30 @@
+.dashboard-shell {
+  min-height: 100vh;
+  background: var(--portal-surface-soft);
+}
+
+.dashboard-shell-content {
+  margin-left: 260px;
+  padding-top: 84px;
+  min-height: 100vh;
+  transition: margin-left 0.25s ease;
+
+  @media (max-width: 1600px) {
+    padding-top: 74px;
+  }
+
+  @media (max-width: 1366px) {
+    padding-top: 70px;
+  }
+
+  &.sidebar-collapsed {
+    margin-left: 74px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .dashboard-shell-content,
+  .dashboard-shell-content.sidebar-collapsed {
+    margin-left: 0;
+  }
+}

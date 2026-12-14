@@ -18,25 +18,37 @@ import { RegisterComponent } from './register/register.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { LockScreenComponent } from './lock-screen/lock-screen.component';
+import { EmployerLoginComponent } from './employer-login/employer-login.component';
+import { EmployerRegisterComponent } from './employer-register/employer-register.component';
 
 const routes: Routes = [
 	{
 		path: '',
 		component: AuthComponent,
 		children: [
+			// {
+			// 	path: '',
+			// 	redirectTo: 'login',
+			// 	pathMatch: 'full'
+			// },
+			// {
+			// 	path: 'login',
+			// 	component: LoginComponent,
+			// 	data: { returnUrl: window.location.pathname }
+			// },
+			// {
+			// 	path: 'register',
+			// 	component: RegisterComponent,
+			// 	data: { returnUrl: window.location.pathname }
+			// },
 			{
-				path: '',
-				redirectTo: 'login',
-				pathMatch: 'full'
-			},
-			{
-				path: 'login',
-				component: LoginComponent,
+				path: 'employer/login',
+				component: EmployerLoginComponent,
 				data: { returnUrl: window.location.pathname }
 			},
 			{
-				path: 'register',
-				component: RegisterComponent,
+				path: 'employer/register',
+				component: EmployerRegisterComponent,
 				data: { returnUrl: window.location.pathname }
 			},
 			{
@@ -61,7 +73,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-	declarations: [AuthComponent, LoginComponent, RegisterComponent, ForgotPasswordComponent, ResetPasswordComponent, LockScreenComponent],
+	declarations: [AuthComponent, LoginComponent, RegisterComponent, EmployerLoginComponent, EmployerRegisterComponent, ForgotPasswordComponent, ResetPasswordComponent, LockScreenComponent],
 	imports: [
 		CommonModule,
 		FormsModule,

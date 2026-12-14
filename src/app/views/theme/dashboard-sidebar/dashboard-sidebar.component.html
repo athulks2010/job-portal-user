@@ -1,0 +1,42 @@
+<div
+  class="dashboard-sidebar-backdrop"
+  [class.active]="mobileOpen"
+  (click)="closeMobile.emit()"
+></div>
+
+<aside
+  class="dashboard-sidebar"
+  [class.collapsed]="collapsed"
+  [class.mobile-open]="mobileOpen"
+>
+  <div class="sidebar-mobile-header">
+    <span class="sidebar-title">Employer Menu</span>
+    <button
+      type="button"
+      class="sidebar-close-btn"
+      (click)="closeMobile.emit()"
+      aria-label="Close sidebar"
+    >
+      <span class="la la-times"></span>
+    </button>
+  </div>
+
+  <ngx-simplebar class="sidebar-scroll-area">
+    <ul class="sidebar-nav">
+      <li
+        *ngFor="let item of navItems"
+        [class.active]="activeKey === item.key"
+        [class.danger]="item.danger"
+      >
+        <a
+          href="javascript:void(0)"
+          (click)="onItemClick(item)"
+          [title]="collapsed ? item.label : ''"
+        >
+          <i [class]="item.icon"></i>
+          <span class="nav-label">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </ngx-simplebar>
+</aside>

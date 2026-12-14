@@ -1,17 +1,34 @@
 <div class="login-form default-form">
   <div class="form-inner">
     <h3>Sign In</h3>
+    <p class="auth-subtitle">
+      {{ selectedRole === 'job-seeker'
+      ? 'Sign in to apply for local jobs & track your applications'
+      : 'Sign in to post jobs & manage your company applicants' }}
+    </p>
 
-    <form [formGroup]="loginForm">
+    <!-- Role Switcher -->
+    <div class="role-switcher" role="tablist" aria-label="Account type">
+      <button type="button" role="tab" class="role-tab" [class.active]="selectedRole === 'job-seeker'"
+        [attr.aria-selected]="selectedRole === 'job-seeker'" (click)="selectRole('job-seeker')">
+        <span class="la la-user"></span> Candidate
+      </button>
+      <button type="button" role="tab" class="role-tab" [class.active]="selectedRole === 'employer'"
+        [attr.aria-selected]="selectedRole === 'employer'" (click)="selectRole('employer')">
+        <span class="la la-building"></span> Employer
+      </button>
+    </div>
 
-      <!-- Username / Email Field -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- Email Field -->
       <div class="form-group">
-        <label for="emailInput">Username</label>
-        <input id="emailInput" type="email" autocomplete="username" formControlName="email" placeholder="Username"
+        <label for="emailInput">{{ selectedRole === 'employer' ? 'Work Email' : 'Email Address' }}</label>
+        <input id="emailInput" type="email" autocomplete="username" formControlName="email"
+          [placeholder]="selectedRole === 'employer' ? 'hr@company.com' : 'name@example.com'"
           [ngClass]="{ 'is-invalid': isControlHasError('email') }" />
         <div *ngIf="isControlHasError('email')" class="field-error">
           <span *ngIf="isControlHasError('email','required')">
-            <i class="fa fa-exclamation-circle"></i> Username is required
+            <i class="fa fa-exclamation-circle"></i> Email is required
           </span>
           <span *ngIf="isControlHasError('email','pattern')">
             <i class="fa fa-exclamation-circle"></i> Please enter a valid email address
@@ -43,8 +60,8 @@
         <div class="field-outer">
           <label class="remember-wrap" for="remember">
             <input id="remember" type="checkbox" formControlName="remindMe" />
-            <!-- <span class="custom-checkbox"></span>
-            <span class="remember-text">Remember me</span> -->
+            <span class="custom-checkbox"></span>
+            <span class="remember-text">Remember me</span>
           </label>
           <a id="forgotPasswordLink" routerLink="/auth/forgot-password" class="pwd">Forgot password?</a>
         </div>
@@ -52,9 +69,10 @@
 
       <!-- Submit Button -->
       <div class="form-group">
-        <button id="signInButton" type="button" class="theme-btn btn-style-one" (click)="onSubmit()"
-          [disabled]="loading">
-          <span *ngIf="!loading">Sign In</span>
+        <button id="signInButton" type="submit" class="theme-btn btn-style-one" [disabled]="loading">
+          <span *ngIf="!loading">
+            {{ selectedRole === 'employer' ? 'Sign In as Employer' : 'Sign In' }}
+          </span>
           <span *ngIf="loading" class="loading-state">
             <i class="bx bx-loader bx-spin"></i>
           </span>
@@ -64,10 +82,10 @@
       <!-- Bottom Signup Link -->
       <div class="bottom-box">
         <div class="text">
-          Don't have an account? <a id="signupLink" routerLink="/auth/register">Sign Up</a>
+          Don't have an account?
+          <a id="signupLink" routerLink="/auth/register" [queryParams]="{ role: selectedRole }">Sign Up</a>
         </div>
       </div>
-
     </form>
   </div>
 </div>

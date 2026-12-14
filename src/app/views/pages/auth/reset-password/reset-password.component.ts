@@ -105,7 +105,7 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
           this.initForm();
           this.layoutService.showAlert(MessageType.success, "Password has been updated successfully. Redirecting in 3 sec.");
           setTimeout(() => {
-            this.router.navigateByUrl('/auth/login');
+            this.router.navigateByUrl('/');
           }, 4000);
         }
       },

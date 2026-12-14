@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { AuthDialogService } from '../../../core/auth';
 
 export interface PortalCategory {
   name: string;
@@ -188,7 +189,7 @@ export class HomeComponent implements OnInit {
     }
   ];
 
-  constructor(private router: Router) { }
+  constructor(private router: Router, private authDialog: AuthDialogService) { }
 
   ngOnInit(): void {
     this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
@@ -229,8 +230,8 @@ export class HomeComponent implements OnInit {
     this.filteredJobs = [...this.jobs];
   }
 
-  goToAuth(): void {
-    this.router.navigate(['/auth/login']);
+  goToAuth(mode: 'login' | 'register' = 'login', role: 'job-seeker' | 'employer' = 'job-seeker'): void {
+    this.authDialog.open(mode, role);
   }
 
   onBannerMouseMove(event: MouseEvent): void {
