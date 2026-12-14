@@ -1,0 +1,67 @@
+<div class="login-form default-form">
+  <div class="form-inner">
+    <h3>Employer Sign In</h3>
+    <p class="auth-subtitle">Sign in to post jobs &amp; manage your company applicants</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="employerEmailInput">Work Email</label>
+        <input id="employerEmailInput" type="email" autocomplete="username" formControlName="email"
+          placeholder="hr@company.com" [ngClass]="{ 'is-invalid': isControlHasError('email') }" />
+        <div *ngIf="isControlHasError('email')" class="field-error">
+          <span *ngIf="isControlHasError('email', 'required')">
+            <i class="fa fa-exclamation-circle"></i> Email is required
+          </span>
+          <span *ngIf="isControlHasError('email', 'pattern')">
+            <i class="fa fa-exclamation-circle"></i> Please enter a valid email address
+          </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="employerPasswordInput">Password</label>
+        <div class="password-wrapper">
+          <input id="employerPasswordInput" [type]="passwordVisible ? 'text' : 'password'"
+            autocomplete="current-password" formControlName="password" placeholder="Password"
+            [ngClass]="{ 'is-invalid': isControlHasError('password') }" />
+          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword()"
+            aria-label="Toggle password visibility">
+            <i class="fa fa-{{ passwordVisible ? 'eye-slash' : 'eye' }}"></i>
+          </a>
+        </div>
+        <div *ngIf="isControlHasError('password')" class="field-error">
+          <span *ngIf="isControlHasError('password', 'required')">
+            <i class="fa fa-exclamation-circle"></i> Password is required
+          </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="field-outer">
+          <label class="remember-wrap" for="employerRemember">
+            <input id="employerRemember" type="checkbox" formControlName="remindMe" />
+            <span class="custom-checkbox"></span>
+            <span class="remember-text">Remember me</span>
+          </label>
+          <a routerLink="/auth/forgot-password" [queryParams]="{ role: 'employer' }" class="pwd">Forgot password?</a>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <button type="submit" class="theme-btn btn-style-one" [disabled]="loading">
+          <span *ngIf="!loading">Sign In as Employer</span>
+          <span *ngIf="loading" class="loading-state">
+            <i class="bx bx-loader bx-spin"></i>
+          </span>
+        </button>
+      </div>
+
+      <div class="bottom-box">
+        <div class="text">
+          Don't have a company account?
+          <a routerLink="/auth/employer/register">Register</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

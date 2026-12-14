@@ -78,15 +78,15 @@
     </div>
 
     <div class="outer-box">
-      <a *ngIf="!isLoggedIn || !isCompany" href="javascript:void(0)" (click)="openLoginDialog('register', 'job-seeker')" class="upload-cv">Upload your CV</a>
+      <!-- <a *ngIf="!isLoggedIn || !isCompany" href="javascript:void(0)" (click)="openLoginDialog('register')"
+        class="upload-cv">Upload your CV</a> -->
 
       <div class="btn-box" *ngIf="!isLoggedIn; else loggedInBox">
-        <a href="javascript:void(0)" (click)="openLoginDialog('login', 'job-seeker')"
-          class="theme-btn btn-style-three call-modal">
+        <a href="javascript:void(0)" (click)="openLoginDialog('login')" class="theme-btn btn-style-three call-modal">
           Login / Register
         </a>
-        <a href="javascript:void(0)" (click)="openLoginDialog('register', 'employer')" class="theme-btn btn-style-one">
-          Job Post
+        <a routerLink="/auth/employer/login" class="theme-btn btn-style-one">
+          For Employer
         </a>
       </div>
 
@@ -111,7 +111,7 @@
     <div class="nav-outer clearfix">
       <div class="outer-box">
         <div class="login-box">
-          <a href="javascript:void(0)" (click)="openLoginDialog('login', 'job-seeker')" aria-label="Login">
+          <a href="javascript:void(0)" (click)="openLoginDialog('login')" aria-label="Login">
             <span class="la la-user"></span>
           </a>
         </div>
@@ -146,14 +146,14 @@
         <li><a routerLink="/" (click)="closeMobileDrawer()">Candidates</a></li>
         <li><a routerLink="/" (click)="closeMobileDrawer()">Blog</a></li>
         <li *ngIf="!isLoggedIn"><a href="javascript:void(0)"
-            (click)="closeMobileDrawer(); openLoginDialog('login', 'job-seeker')">Login / Register</a></li>
+            (click)="closeMobileDrawer(); openLoginDialog('login')">Login / Register</a></li>
         <li *ngIf="isLoggedIn"><a routerLink="/employer/dashboard" (click)="closeMobileDrawer()">Access Dashboard</a>
         </li>
       </ul>
       <div class="drawer-cta">
-        <a *ngIf="!isLoggedIn" href="javascript:void(0)" class="theme-btn btn-style-one btn-block"
-          (click)="closeMobileDrawer(); openLoginDialog('register', 'employer')">
-          Job Post
+        <a *ngIf="!isLoggedIn" routerLink="/auth/employer/login" class="theme-btn btn-style-one btn-block"
+          (click)="closeMobileDrawer()">
+          For Employer
         </a>
         <a *ngIf="isLoggedIn" routerLink="/employer/dashboard" class="theme-btn btn-style-one btn-block"
           (click)="closeMobileDrawer()">

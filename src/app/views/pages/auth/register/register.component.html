@@ -92,7 +92,7 @@
       <div class="form-group">
         <button id="registerButton" type="submit" class="theme-btn btn-style-one" [disabled]="loading">
           <span *ngIf="!loading">
-            {{ selectedRole === 'employer' ? 'Register Company' : 'Create Account' }}
+            {{ selectedRole === 'employer' ? 'Register' : 'Create Account' }}
           </span>
           <span *ngIf="loading" class="loading-state">
             <i class="bx bx-loader bx-spin"></i> Processing...
@@ -103,7 +103,7 @@
       <div class="bottom-box">
         <div class="text">
           Already have an account?
-          <a routerLink="/auth/login" [queryParams]="{ role: selectedRole }">Sign In</a>
+          <a routerLink="/" [queryParams]="{ role: selectedRole }">Sign In</a>
         </div>
       </div>
     </form>

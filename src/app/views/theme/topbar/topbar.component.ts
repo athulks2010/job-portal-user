@@ -16,7 +16,7 @@ import { select, Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { currentUser, isLoggedIn } from '../../../core/auth';
 import { AppState } from '../../../core/reducers';
-import { LoginDialogComponent } from '../../partials/auth/login-dialog/login-dialog.component';
+import { LoginDialogComponent } from '../../pages/auth/dialog-view/login-dialog/login-dialog.component';
 
 @Component({
   selector: 'app-topbar',
@@ -102,13 +102,13 @@ export class TopbarComponent implements OnInit, OnDestroy {
     }
   }
 
-  openLoginDialog(mode: 'login' | 'register' = 'login', role: 'job-seeker' | 'employer' = 'job-seeker'): void {
+  openLoginDialog(mode: 'login' | 'register' = 'login'): void {
     const dialogRef = this.dialog.open(LoginDialogComponent, {
       width: '480px',
       maxWidth: '95vw',
       autoFocus: false,
       panelClass: 'portal-auth-dialog',
-      data: { mode, role }
+      data: { mode }
     });
 
     dialogRef.afterClosed().subscribe((loggedIn) => {

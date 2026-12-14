@@ -27,7 +27,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private layoutService: LayoutUtilsService,
     private authService: AuthService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.initForm();
@@ -149,7 +149,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
         );
         this.cdr.detectChanges();
         setTimeout(() => {
-          this.router.navigate(['/auth/login'], { queryParams: { role: this.selectedRole } });
+          this.router.navigate(['/'], { queryParams: { role: this.selectedRole } });
         }, 1500);
       },
       error: (err) => {
