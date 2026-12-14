@@ -1,0 +1,27 @@
+<div class="portal-login-dialog">
+  <button type="button" class="dialog-close-btn" aria-label="Close login popup" (click)="close()">
+    <span class="la la-times"></span>
+  </button>
+
+  <div class="dialog-header">
+    <h3>{{ mode === 'login' ? 'Candidate Sign In' : 'Create Candidate Account' }}</h3>
+    <p class="dialog-subtitle">
+      {{ mode === 'login'
+      ? 'Sign in to apply for local jobs & track your applications'
+      : 'Quick 3-step signup to start applying for local jobs' }}
+    </p>
+  </div>
+
+  <app-job-seeker-login *ngIf="mode === 'login'" (loginSuccess)="onLoginSuccess()"
+    (switchToRegister)="switchMode('register')" (closeDialog)="close()"></app-job-seeker-login>
+
+  <app-job-seeker-register *ngIf="mode === 'register'" (registered)="onRegistered()"
+    (switchToLogin)="switchMode('login')"></app-job-seeker-register>
+
+  <!-- <div class="employer-switch-box">
+    <span>Are you hiring?</span>
+    <button type="button" class="employer-switch-link" (click)="goToEmployerAuth()">
+      {{ mode === 'register' ? 'Register as Employer' : 'Employer Sign In' }}
+    </button>
+  </div> -->
+</div>

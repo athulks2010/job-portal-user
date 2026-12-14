@@ -48,6 +48,34 @@
     align-items: center;
   }
 
+  .dashboard-sidebar-toggle {
+    width: 40px;
+    height: 40px;
+    margin-right: 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--portal-surface-soft);
+    color: var(--portal-heading);
+    font-size: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: var(--portal-primary-soft);
+      color: var(--portal-primary);
+    }
+
+    &.mobile {
+      margin-right: 12px;
+      width: 36px;
+      height: 36px;
+      font-size: 18px;
+    }
+  }
+
   .logo-box {
     position: relative;
     display: flex;

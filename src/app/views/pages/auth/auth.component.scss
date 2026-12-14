@@ -136,8 +136,56 @@ $portal-text-body: #5A6B8A;
     font-size: 26px;
     line-height: 34px;
     color: $portal-text-dark;
-    margin-bottom: 28px;
-    font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Inter', sans-serif;
+    margin-bottom: 6px;
+    font-family: var(--font-family-headings);
+  }
+
+  .auth-subtitle {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--portal-muted);
+    margin: 0 0 20px;
+  }
+
+  .role-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 5px;
+    background: var(--portal-surface-soft);
+    border-radius: 10px;
+    margin-bottom: 24px;
+
+    .role-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--portal-muted);
+      font-family: var(--font-family-base);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+
+      span {
+        font-size: 17px;
+      }
+
+      &:hover:not(.active) {
+        color: var(--portal-heading);
+      }
+
+      &.active {
+        background: var(--portal-primary);
+        color: var(--portal-surface);
+        box-shadow: 0 4px 12px rgba(25, 103, 210, 0.22);
+      }
+    }
   }
 
   .form-group {

@@ -1,0 +1,159 @@
+<section class="job-detail-section">
+  <!-- Upper Box -->
+  <div class="upper-box">
+    <div class="auto-container">
+      <div class="job-block-seven">
+        <div class="inner-box">
+          <div class="content">
+            <span class="company-logo" [ngClass]="'logo-' + company.badgeVariant">
+              {{ company.code }}
+            </span>
+            <h4>{{ company.name }}</h4>
+            <ul class="job-info">
+              <li><span class="icon la la-map-marker"></span> {{ company.location }}</li>
+              <li><span class="icon la la-briefcase"></span> {{ company.industry }}</li>
+              <li><span class="icon la la-phone"></span> {{ company.phone }}</li>
+              <li><span class="icon la la-envelope"></span> {{ company.email }}</li>
+            </ul>
+            <ul class="job-other-info">
+              <li class="time">Open Jobs – {{ company.openJobs.length }}</li>
+            </ul>
+          </div>
+
+          <div class="btn-box">
+            <a [routerLink]="['/jobs']" [queryParams]="{ keyword: company.name }" class="theme-btn btn-style-one">
+              Apply For Job
+            </a>
+            <button
+              type="button"
+              class="bookmark-btn"
+              [class.active]="company.bookmarked"
+              [attr.aria-label]="'Bookmark ' + company.name"
+              (click)="toggleCompanyBookmark()"
+            >
+              <span class="la la-bookmark"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content & Sidebar -->
+  <div class="job-detail-outer">
+    <div class="auto-container">
+      <div class="row">
+        <!-- Content Column -->
+        <div class="content-column col-lg-8 col-md-12 col-sm-12">
+          <div class="job-detail">
+            <h4>About Company</h4>
+            <p *ngFor="let para of company.aboutIntro">{{ para }}</p>
+
+            <!-- Company Gallery -->
+            <div class="row images-outer">
+              <div class="col-lg-3 col-md-3 col-sm-6" *ngFor="let item of galleryItems">
+                <figure class="image gallery-card" [ngClass]="'tone-' + item.tone">
+                  <div class="gallery-icon">
+                    <span [class]="item.icon"></span>
+                  </div>
+                  <figcaption>
+                    <strong>{{ item.title }}</strong>
+                    <span>{{ item.subtitle }}</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <p *ngFor="let para of company.aboutDetails">{{ para }}</p>
+          </div>
+
+          <!-- Open Jobs at Company -->
+          <div class="related-jobs">
+            <div class="title-box">
+              <h3>{{ company.openJobs.length }} jobs at {{ company.name }}</h3>
+              <div class="text">2020 jobs live - 293 added today.</div>
+            </div>
+
+            <div class="job-block" *ngFor="let job of company.openJobs">
+              <div class="inner-box">
+                <div class="content">
+                  <span class="company-logo" [ngClass]="'logo-' + company.badgeVariant">
+                    {{ company.code }}
+                  </span>
+                  <h4>
+                    <a [routerLink]="['/jobs/detail', job.id]">{{ job.title }}</a>
+                  </h4>
+                  <ul class="job-info">
+                    <li><span class="icon la la-briefcase"></span> {{ job.company }}</li>
+                    <li><span class="icon la la-map-marker"></span> {{ job.location }}</li>
+                    <li><span class="icon la la-clock"></span> {{ job.postedText }}</li>
+                    <li><span class="icon la la-wallet"></span> {{ job.salaryText }}</li>
+                  </ul>
+                  <ul class="job-other-info">
+                    <li class="time">{{ job.jobTypeLabel }}</li>
+                    <li class="required" *ngIf="job.isUrgent">Urgent</li>
+                  </ul>
+                  <button
+                    type="button"
+                    class="bookmark-btn"
+                    [class.active]="job.bookmarked"
+                    [attr.aria-label]="'Bookmark ' + job.title"
+                    (click)="toggleJobBookmark(job)"
+                  >
+                    <span class="la la-bookmark"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="sidebar-column col-lg-4 col-md-12 col-sm-12">
+          <aside class="sidebar">
+            <div class="sidebar-widget company-widget">
+              <div class="widget-content">
+                <ul class="company-info mt-0">
+                  <li>Primary industry: <span>{{ company.industry }}</span></li>
+                  <li>Company size: <span>{{ company.companySize }}</span></li>
+                  <li>Founded in: <span>{{ company.foundedYear }}</span></li>
+                  <li>Phone: <span>{{ company.phone }}</span></li>
+                  <li>Email: <span>{{ company.email }}</span></li>
+                  <li>Location: <span>{{ company.location }}</span></li>
+                  <li>
+                    Social media:
+                    <div class="social-links">
+                      <a href="javascript:void(0)" aria-label="Facebook"><i class="la la-facebook-f"></i></a>
+                      <a href="javascript:void(0)" aria-label="Twitter"><i class="la la-twitter"></i></a>
+                      <a href="javascript:void(0)" aria-label="Instagram"><i class="la la-instagram"></i></a>
+                      <a href="javascript:void(0)" aria-label="LinkedIn"><i class="la la-linkedin-in"></i></a>
+                    </div>
+                  </li>
+                </ul>
+
+                <div class="btn-box">
+                  <a href="javascript:void(0)" class="company-site-btn">{{ company.website }}</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-widget">
+              <h4 class="widget-title">Job Location</h4>
+              <div class="widget-content">
+                <div class="map-outer mb-0">
+                  <iframe
+                    class="map-canvas"
+                    [src]="safeMapUrl"
+                    title="Company location map"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

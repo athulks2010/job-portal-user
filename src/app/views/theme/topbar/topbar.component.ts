@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Inject, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, Inject, HostListener } from '@angular/core';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -11,17 +11,25 @@ import { DOCUMENT } from '@angular/common';
 import { AuthService } from '../../../core/auth/_services/auth.service';
 import { environment } from '../../../../environments/environment';
 import { LoadingBarService } from '@ngx-loading-bar/core';
+import { MatDialog } from '@angular/material/dialog';
+import { select, Store } from '@ngrx/store';
+import { Subscription } from 'rxjs';
+import { currentUser, isLoggedIn } from '../../../core/auth';
+import { AppState } from '../../../core/reducers';
+import { LoginDialogComponent } from '../../pages/auth/dialog-view/login-dialog/login-dialog.component';
 
 @Component({
   selector: 'app-topbar',
   templateUrl: './topbar.component.html',
   styleUrls: ['./topbar.component.scss']
 })
-export class TopbarComponent implements OnInit {
+export class TopbarComponent implements OnInit, OnDestroy {
+  private subscriptions: Subscription[] = [];
   element: any;
   configData: any;
   openMobileMenu = false;
   isLoggedIn = false;
+  isCompany = false;
   isScrolled = false;
   isHomeRoute = true;
   mobileDrawerOpen = false;
@@ -33,7 +41,9 @@ export class TopbarComponent implements OnInit {
     @Inject(DOCUMENT) private document: any,
     private router: Router,
     public loader: LoadingBarService,
-    private authService: AuthService
+    private authService: AuthService,
+    private dialog: MatDialog,
+    private store: Store<AppState>
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -55,14 +65,63 @@ export class TopbarComponent implements OnInit {
   ngOnInit(): void {
     this.openMobileMenu = false;
     this.element = document.documentElement;
-    this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
+    this.syncSessionState();
     this.isScrolled = window.scrollY > 10;
     this.updateHomeRouteState();
+
+    this.subscriptions.push(
+      this.store.pipe(select(isLoggedIn)).subscribe((loggedIn) => {
+        this.isLoggedIn = !!loggedIn && !!localStorage.getItem(environment.accessTokenKey);
+        if (!this.isLoggedIn) {
+          this.isCompany = false;
+        }
+      }),
+      this.store.pipe(select(currentUser)).subscribe((user: any) => {
+        if (user) {
+          this.isCompany = user?.userType === 'company';
+        }
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((s) => s.unsubscribe());
+  }
+
+  private syncSessionState(): void {
+    this.isLoggedIn = !!localStorage.getItem(environment.accessTokenKey);
+    const rawSession = localStorage.getItem(environment.userSession);
+    if (this.isLoggedIn && rawSession) {
+      try {
+        this.isCompany = JSON.parse(rawSession)?.userType === 'company';
+      } catch {
+        this.isCompany = false;
+      }
+    } else {
+      this.isCompany = false;
+    }
+  }
+
+  openLoginDialog(mode: 'login' | 'register' = 'login'): void {
+    const dialogRef = this.dialog.open(LoginDialogComponent, {
+      width: '480px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      panelClass: 'portal-auth-dialog',
+      data: { mode }
+    });
+
+    dialogRef.afterClosed().subscribe((loggedIn) => {
+      if (loggedIn) {
+        this.syncSessionState();
+      }
+    });
   }
 
   private updateHomeRouteState(): void {
     const url = this.router.url || '/';
     this.isHomeRoute = url === '/' || url.startsWith('/?') || url.startsWith('/#');
+    this.syncSessionState();
   }
 
   @HostListener('window:scroll')

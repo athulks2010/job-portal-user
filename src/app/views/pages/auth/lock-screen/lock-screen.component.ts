@@ -46,7 +46,7 @@ export class LockScreenComponent implements OnInit, OnDestroy {
     this.initLoginForm();
     const user = localStorage.getItem(environment.userSession);
     if (!(user && user.length > 0)) {
-      this.router.navigateByUrl('/auth/login');
+      this.router.navigateByUrl('/');
     } else {
       this.user = JSON.parse(user);
       console.log(this.user);

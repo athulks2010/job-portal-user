@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { AuthDialogService } from '../../../core/auth';
 import {
   JobListingItem,
   JobsService,
@@ -56,7 +57,11 @@ export class JobComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private jobsService: JobsService,
     private cdr: ChangeDetectorRef
-  ) {}
+  , private authDialog: AuthDialogService) {}
+
+  openEmployerRegister(): void {
+    this.authDialog.open('register', 'employer');
+  }
 
   ngOnInit(): void {
     this.querySub = this.route.queryParams.subscribe((params) => {

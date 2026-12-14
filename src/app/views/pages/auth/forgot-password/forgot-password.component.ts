@@ -11,7 +11,7 @@ import { AppState } from '../../../../core/reducers';
 // Layout
 import { LayoutUtilsService, MessageType } from '../../../../core/_base/crud/';
 // Auth
-import { AuthService, Login } from '../../../../core/auth';
+import { AuthDialogService, AuthService, Login } from '../../../../core/auth';
 
 @Component({
   selector: 'app-forgot-password',
@@ -21,12 +21,15 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
 	// Public params
 	forgotForm: FormGroup;
 	loading = false;
+	sourceRole: 'job-seeker' | 'employer' = 'job-seeker';
 
   private subscriptions: Subscription[] = [];
 
 	constructor(
 		private router: Router,
+		private route: ActivatedRoute,
 		private auth: AuthService,
+		private authDialog: AuthDialogService,
 		private store: Store<AppState>,
 		private fb: FormBuilder,
 		private cdr: ChangeDetectorRef,
@@ -36,6 +39,21 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		// Clean navigation to forgot-password without any popup/alert message
 		this.initLoginForm();
+		this.subscriptions.push(
+			this.route.queryParams.subscribe((params) => {
+				this.sourceRole = params['role'] === 'employer' ? 'employer' : 'job-seeker';
+			})
+		);
+	}
+
+	goToLogin(): void {
+		if (this.sourceRole === 'employer') {
+			this.router.navigateByUrl('/auth/employer/login');
+			return;
+		}
+		this.router.navigateByUrl('/').then(() => {
+			this.authDialog.open('login');
+		});
 	}
 
 	/**
@@ -85,7 +103,7 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
             'Password reset link has been sent to your email. Please check your inbox.'
           );
           setTimeout(() => {
-            this.router.navigateByUrl('/auth/login');
+            this.goToLogin();
           }, 3000);
         }
       },
