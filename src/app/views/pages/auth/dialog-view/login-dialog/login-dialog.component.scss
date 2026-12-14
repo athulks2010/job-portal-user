@@ -159,7 +159,7 @@
       transition: all 0.2s ease;
     }
 
-    input:checked + .custom-checkbox {
+    input:checked+.custom-checkbox {
       background: var(--portal-primary);
       border-color: var(--portal-primary);
 

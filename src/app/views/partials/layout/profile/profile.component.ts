@@ -33,7 +33,10 @@ export class ProfileComponent implements OnInit {
 
   getDisplayName(user?: any): string {
     const u = user || this.getSessionUser();
-    const raw = u?.name || u?.companyName || u?.fullName || u?.email?.split('@')[0];
+    const raw =
+      u?.userType === 'company'
+        ? u?.companyName || u?.company?.companyName || u?.name || u?.email?.split('@')[0]
+        : u?.name || u?.fullName || u?.email?.split('@')[0];
     return raw ? String(raw).trim() : 'Account';
   }
 

@@ -29,7 +29,7 @@
       <app-profile></app-profile>
     </ng-container>
 
-    <button *ngIf="!isLoggedIn" type="button" class="company-pill" routerLink="/auth/employer/login">
+    <button *ngIf="!isLoggedIn" type="button" class="company-pill" (click)="openLoginDialog()">
       <span class="la la-user"></span>
       <span>{{ userName }}</span>
     </button>

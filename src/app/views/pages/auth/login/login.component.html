@@ -1,90 +1,123 @@
-<div class="login-form default-form">
-  <div class="form-inner">
-    <h3>Sign In</h3>
-    <p class="auth-subtitle">
-      {{ selectedRole === 'job-seeker'
-      ? 'Sign in to apply for local jobs & track your applications'
-      : 'Sign in to post jobs & manage your company applicants' }}
-    </p>
+<div [ngClass]="isDialog ? '' : 'login-form default-form'">
+  <div [ngClass]="isDialog ? '' : 'form-inner'">
+    <ng-container *ngIf="!isDialog">
+      <h3>Sign In to Kerala Local Jobs</h3>
+      <p class="auth-subtitle">Sign in as a Candidate or Employer</p>
+    </ng-container>
 
-    <!-- Role Switcher -->
-    <div class="role-switcher" role="tablist" aria-label="Account type">
-      <button type="button" role="tab" class="role-tab" [class.active]="selectedRole === 'job-seeker'"
-        [attr.aria-selected]="selectedRole === 'job-seeker'" (click)="selectRole('job-seeker')">
-        <span class="la la-user"></span> Candidate
-      </button>
-      <button type="button" role="tab" class="role-tab" [class.active]="selectedRole === 'employer'"
-        [attr.aria-selected]="selectedRole === 'employer'" (click)="selectRole('employer')">
-        <span class="la la-building"></span> Employer
-      </button>
-    </div>
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <!-- Email Field -->
+    <!-- Step 1: Sign In Form -->
+    <form *ngIf="step === 'login'" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="dialog-form">
       <div class="form-group">
-        <label for="emailInput">{{ selectedRole === 'employer' ? 'Work Email' : 'Email Address' }}</label>
-        <input id="emailInput" type="email" autocomplete="username" formControlName="email"
-          [placeholder]="selectedRole === 'employer' ? 'hr@company.com' : 'name@example.com'"
-          [ngClass]="{ 'is-invalid': isControlHasError('email') }" />
-        <div *ngIf="isControlHasError('email')" class="field-error">
-          <span *ngIf="isControlHasError('email','required')">
-            <i class="fa fa-exclamation-circle"></i> Email is required
-          </span>
-          <span *ngIf="isControlHasError('email','pattern')">
-            <i class="fa fa-exclamation-circle"></i> Please enter a valid email address
-          </span>
+        <label for="unifiedLoginEmail">Email Address</label>
+        <input
+          id="unifiedLoginEmail"
+          type="email"
+          autocomplete="username"
+          formControlName="email"
+          placeholder="name@example.com"
+          [class.is-invalid]="hasError('email')"
+        />
+        <div *ngIf="hasError('email')" class="field-error">
+          <span *ngIf="hasError('email', 'required')">Email is required</span>
+          <span *ngIf="hasError('email', 'pattern')">Please enter a valid email address</span>
         </div>
       </div>
 
-      <!-- Password Field -->
       <div class="form-group">
-        <label for="passwordInput">Password</label>
+        <label for="unifiedLoginPassword">Password</label>
         <div class="password-wrapper">
-          <input id="passwordInput" type="{{passwordType[0]}}" autocomplete="current-password"
-            formControlName="password" placeholder="Password"
-            [ngClass]="{ 'is-invalid': isControlHasError('password') }" />
-          <a href="javascript:void(0)" class="toggle-password" (click)="togglePassword(0)"
-            aria-label="Toggle password visibility">
-            <i class="fa fa-{{passwordType[0] === 'text' ? 'eye-slash' : 'eye'}}"></i>
-          </a>
+          <input
+            id="unifiedLoginPassword"
+            [type]="showPassword ? 'text' : 'password'"
+            autocomplete="current-password"
+            formControlName="password"
+            placeholder="Password"
+            [class.is-invalid]="hasError('password')"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePassword()"
+            aria-label="Toggle password visibility"
+          >
+            <span class="la" [ngClass]="showPassword ? 'la-eye-slash' : 'la-eye'"></span>
+          </button>
         </div>
-        <div *ngIf="isControlHasError('password')" class="field-error">
-          <span *ngIf="isControlHasError('password','required')">
-            <i class="fa fa-exclamation-circle"></i> Password is required
-          </span>
-        </div>
-      </div>
-
-      <!-- Remember Me & Forgot Password Row -->
-      <div class="form-group">
-        <div class="field-outer">
-          <label class="remember-wrap" for="remember">
-            <input id="remember" type="checkbox" formControlName="remindMe" />
-            <span class="custom-checkbox"></span>
-            <span class="remember-text">Remember me</span>
-          </label>
-          <a id="forgotPasswordLink" routerLink="/auth/forgot-password" class="pwd">Forgot password?</a>
+        <div *ngIf="hasError('password')" class="field-error">
+          <span *ngIf="hasError('password', 'required')">Password is required</span>
         </div>
       </div>
 
-      <!-- Submit Button -->
-      <div class="form-group">
-        <button id="signInButton" type="submit" class="theme-btn btn-style-one" [disabled]="loading">
-          <span *ngIf="!loading">
-            {{ selectedRole === 'employer' ? 'Sign In as Employer' : 'Sign In' }}
-          </span>
-          <span *ngIf="loading" class="loading-state">
-            <i class="bx bx-loader bx-spin"></i>
-          </span>
-        </button>
+      <div class="field-outer">
+        <label class="remember-wrap" for="unifiedRemember">
+          <input id="unifiedRemember" type="checkbox" formControlName="remindMe" />
+          <span class="custom-checkbox"></span>
+          <span class="remember-text">Remember me</span>
+        </label>
+        <button type="button" class="pwd-link" (click)="goToForgotPassword()">Forgot password?</button>
       </div>
 
-      <!-- Bottom Signup Link -->
+      <button type="submit" class="theme-btn btn-style-one submit-btn" [disabled]="loading">
+        {{ loading ? 'Signing in...' : 'Sign In' }}
+      </button>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <button type="button" class="google-auth-btn" (click)="continueWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.5 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+          <path fill="#34A853" d="M3.5 7.4l3.2 2.3C7.6 7.5 9.6 6 12 6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.5 2.4 12 2.4 8.3 2.4 5.1 4.5 3.5 7.4z"/>
+          <path fill="#FBBC05" d="M12 21.6c2.5 0 4.6-.8 6.1-2.2l-2.8-2.3c-.8.5-1.8.9-3.3.9-2.5 0-4.7-1.7-5.5-4l-3.2 2.5C4.9 19.5 8.2 21.6 12 21.6z"/>
+          <path fill="#4285F4" d="M21.2 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.4c-.3 1.2-1 2.1-2.1 2.8l2.8 2.3c1.7-1.6 3.1-4 3.1-7.4z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
       <div class="bottom-box">
-        <div class="text">
-          Don't have an account?
-          <a id="signupLink" routerLink="/auth/register" [queryParams]="{ role: selectedRole }">Sign Up</a>
+        Don't have an account?
+        <button type="button" class="switch-link" (click)="onRegisterClick()">Register</button>
+      </div>
+    </form>
+
+    <!-- Step 2: Unverified Email OTP Verification -->
+    <form *ngIf="step === 'otp'" [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="dialog-form">
+      <div class="otp-info-banner">
+        Your email is not yet verified. Enter the 4-digit OTP sent to <strong>{{ unverifiedEmail }}</strong> to sign in.
+      </div>
+
+      <div class="form-group">
+        <label for="unifiedLoginOtpInput">Verification Code (OTP)</label>
+        <input
+          id="unifiedLoginOtpInput"
+          type="text"
+          inputmode="numeric"
+          maxlength="4"
+          formControlName="otp"
+          class="otp-input"
+          placeholder="••••"
+          (input)="onOtpInput($event)"
+          [class.is-invalid]="hasError('otp', undefined, otpForm)"
+        />
+        <div *ngIf="hasError('otp', undefined, otpForm)" class="field-error">
+          <span *ngIf="hasError('otp', 'required', otpForm)">OTP is required</span>
+          <span *ngIf="hasError('otp', 'pattern', otpForm)">Enter the 4-digit numeric code</span>
         </div>
+      </div>
+
+      <button type="submit" class="theme-btn btn-style-one submit-btn" [disabled]="loading || resending">
+        {{ loading ? 'Verifying...' : 'Verify & Sign In' }}
+      </button>
+
+      <div class="otp-resend-row">
+        <button
+          type="button"
+          class="switch-link"
+          [disabled]="resendCooldown > 0 || resending || loading"
+          (click)="onResendOtp()"
+        >
+          {{ resending ? 'Resending...' : (resendCooldown > 0 ? 'Resend OTP in ' + resendCooldown + 's' : 'Resend OTP') }}
+        </button>
+        <button type="button" class="pwd-link" (click)="step = 'login'">Back to Sign In</button>
       </div>
     </form>
   </div>

@@ -1,9 +1,9 @@
 export const apiUrl = {
   /* Authentication & Profile */
   login: '/auth/login',
-  register: '/auth/register',
   jobseekerRegister: '/jobseeker/register',
   jobseekerVerifyOtp: '/jobseeker/verify-otp',
+  companyRegister: '/company/register',
   jobseekerResendOtp: '/jobseeker/resend-otp',
   forgotPassword: '/auth/forgot-password',
   resetPassword: '/auth/reset-password',

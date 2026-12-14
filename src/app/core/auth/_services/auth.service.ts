@@ -19,9 +19,9 @@ export class AuthService {
     return this.http.post<any>(BASE_URL + apiUrl.login, data);
   }
 
-  // Register API
-  register(data: any): Observable<any> {
-    return this.http.post<any>(BASE_URL + apiUrl.register, data);
+  // Company / Employer Self-Registration API
+  registerCompany(data: any): Observable<any> {
+    return this.http.post<any>(BASE_URL + apiUrl.companyRegister, data);
   }
 
   // Jobseeker Registration & OTP APIs
@@ -65,6 +65,11 @@ export class AuthService {
     return this.http.get<any>(BASE_URL + apiUrl.getUserByToken);
   }
 
+  // Get company details by ID API
+  getCompanyById(_id: string): Observable<any> {
+    return this.http.get<any>(BASE_URL + apiUrl.company + '?_id=' + encodeURIComponent(_id));
+  }
+
   // Change Password API
   changePassword(data: any): Observable<any> {
     return this.http.put<any>(BASE_URL + apiUrl.changePassword, data);
@@ -81,7 +86,7 @@ export class AuthService {
     return this.http.put<any>(BASE_URL + apiUrl.updateProfile, data);
   }
 
-    // Module
+  // Module
   getAllModules(): Observable<Module[]> {
     return this.http.get<Module[]>(BASE_URL + apiUrl.getAllModules).pipe(
       mergeMap((res: any) => {
@@ -164,15 +169,15 @@ export class AuthService {
     );
   }
 
-// FETCH =>  GET: get role by id
+  // FETCH =>  GET: get role by id
   getRole(_id): Observable<Role> {
     console.log('reached single role')
-    return this.http.get<Role>(BASE_URL + apiUrl.role + '?_id='+_id);
+    return this.http.get<Role>(BASE_URL + apiUrl.role + '?_id=' + _id);
   }
 
   // CREATE =>  POST: add a new role to the server
   createRole(role: Partial<Role>): Observable<Role> {
-    console.log("service role" ,role);
+    console.log("service role", role);
 
     return this.http.post<Role>(BASE_URL + apiUrl.roleCreate, role);
   }
@@ -185,13 +190,13 @@ export class AuthService {
 
   // DELETE => delete the role from the server
   deleteRole(role: Role): Observable<Role> {
-    return this.http.delete<Role>(BASE_URL + apiUrl.roleDelete +'?_id=' + role._id + '&isDelete=' + role.isDelete);
+    return this.http.delete<Role>(BASE_URL + apiUrl.roleDelete + '?_id=' + role._id + '&isDelete=' + role.isDelete);
 
   }
 
   // Find role filter/sort api
   findRoles(queryParams: QueryParamsModel): Observable<any> {
-    return this.http.get<any>(BASE_URL + apiUrl.getAllRoles +'?sortField=' + queryParams.sortField + '&sortOrder=' + queryParams.sortOrder + '&pageNumber=' + queryParams.pageNumber + '&pageSize=' + queryParams.pageSize + '&searchText=' + queryParams.searchText).pipe(
+    return this.http.get<any>(BASE_URL + apiUrl.getAllRoles + '?sortField=' + queryParams.sortField + '&sortOrder=' + queryParams.sortOrder + '&pageNumber=' + queryParams.pageNumber + '&pageSize=' + queryParams.pageSize + '&searchText=' + queryParams.searchText).pipe(
       mergeMap((res: any) => {
         console.log(res);
         if (res.response.code === 200) {

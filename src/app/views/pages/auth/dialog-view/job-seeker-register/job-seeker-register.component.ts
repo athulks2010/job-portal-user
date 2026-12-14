@@ -37,7 +37,7 @@ export class JobSeekerRegisterComponent implements OnInit, OnDestroy {
     private layoutService: LayoutUtilsService,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.registerForm = this.fb.group({

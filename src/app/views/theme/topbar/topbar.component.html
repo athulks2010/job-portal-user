@@ -85,7 +85,7 @@
         <a href="javascript:void(0)" (click)="openLoginDialog('login')" class="theme-btn btn-style-three call-modal">
           Login / Register
         </a>
-        <a routerLink="/auth/employer/login" class="theme-btn btn-style-one">
+        <a routerLink="/auth/register" class="theme-btn btn-style-one">
           For Employer
         </a>
       </div>
@@ -151,7 +151,7 @@
         </li>
       </ul>
       <div class="drawer-cta">
-        <a *ngIf="!isLoggedIn" routerLink="/auth/employer/login" class="theme-btn btn-style-one btn-block"
+        <a *ngIf="!isLoggedIn" routerLink="/auth/register" class="theme-btn btn-style-one btn-block"
           (click)="closeMobileDrawer()">
           For Employer
         </a>
