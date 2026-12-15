@@ -1,5 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { select, Store } from '@ngrx/store';
+import { Subscription } from 'rxjs';
+import { currentUser } from '../../../core/auth';
+import { AppState } from '../../../core/reducers';
 import { environment } from '../../../../environments/environment';
 
 export interface DashboardMenuItem {
@@ -39,8 +43,9 @@ export interface RecentApplicant {
   templateUrl: './employer-dashboard.component.html',
   styleUrls: ['./employer-dashboard.component.scss']
 })
-export class EmployerDashboardComponent implements OnInit {
+export class EmployerDashboardComponent implements OnInit, OnDestroy {
   companyName = 'Employer';
+  private userSub?: Subscription;
   activeSection = 'dashboard';
   mobileSidebarOpen = false;
   chartRange = '6m';
@@ -124,15 +129,40 @@ export class EmployerDashboardComponent implements OnInit {
   readonly chartValues6m = [196, 132, 215, 362, 210, 252];
   readonly chartValues12m = [165, 220, 290, 340, 275, 380];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private store: Store<AppState>) {}
 
   ngOnInit(): void {
+    this.resolveCompanyNameFromSession();
+    this.userSub = this.store.pipe(select(currentUser)).subscribe((user: any) => {
+      if (user) {
+        const resolvedName =
+          user?.companyName ||
+          user?.company?.companyName ||
+          user?.name ||
+          user?.fullName ||
+          user?.email?.split('@')[0];
+        if (resolvedName) {
+          this.companyName = resolvedName;
+        }
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.userSub?.unsubscribe();
+  }
+
+  private resolveCompanyNameFromSession(): void {
     const rawUser = localStorage.getItem(environment.userSession);
     if (rawUser) {
       try {
         const parsed = JSON.parse(rawUser);
         const resolvedName =
-          parsed?.name || parsed?.companyName || parsed?.fullName || parsed?.email?.split('@')[0];
+          parsed?.companyName ||
+          parsed?.company?.companyName ||
+          parsed?.name ||
+          parsed?.fullName ||
+          parsed?.email?.split('@')[0];
         if (resolvedName) {
           this.companyName = resolvedName;
         }
