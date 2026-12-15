@@ -1,5 +1,20 @@
+<section class="job-detail-section" *ngIf="loading">
+  <div class="auto-container detail-status">
+    <h4>Loading job</h4>
+    <p>Fetching this opening from the database.</p>
+  </div>
+</section>
+
+<section class="job-detail-section" *ngIf="!loading && loadError">
+  <div class="auto-container detail-status">
+    <h4>Could not load this job</h4>
+    <p>{{ loadError }}</p>
+    <a routerLink="/jobs" class="theme-btn btn-style-one">Back to jobs</a>
+  </div>
+</section>
+
 <!-- Job Detail Section -->
-<section class="job-detail-section">
+<section class="job-detail-section" *ngIf="!loading && job">
   <!-- Upper Box -->
   <div class="upper-box">
     <div class="auto-container">
@@ -47,15 +62,19 @@
             <h4>Job Description</h4>
             <p>{{ job.description }}</p>
 
-            <h4>Key Responsibilities</h4>
-            <ul class="list-style-three">
-              <li *ngFor="let item of job.responsibilities">{{ item }}</li>
-            </ul>
+            <ng-container *ngIf="job.responsibilities.length">
+              <h4>Key Responsibilities</h4>
+              <ul class="list-style-three">
+                <li *ngFor="let item of job.responsibilities">{{ item }}</li>
+              </ul>
+            </ng-container>
 
-            <h4>Skill &amp; Experience</h4>
-            <ul class="list-style-three">
-              <li *ngFor="let item of job.skillsAndExperience">{{ item }}</li>
-            </ul>
+            <ng-container *ngIf="job.skillsAndExperience.length">
+              <h4>Skill &amp; Experience</h4>
+              <ul class="list-style-three">
+                <li *ngFor="let item of job.skillsAndExperience">{{ item }}</li>
+              </ul>
+            </ng-container>
           </div>
 
           <!-- Social Share -->
@@ -75,10 +94,10 @@
           </div>
 
           <!-- Related Jobs -->
-          <div class="related-jobs">
+          <div class="related-jobs" *ngIf="relatedJobs.length">
             <div class="title-box">
               <h3>Related Jobs</h3>
-              <div class="text">2,020 jobs live - 293 added today.</div>
+              <div class="text">{{ relatedJobs.length }} other openings</div>
             </div>
 
             <div class="job-block" *ngFor="let rel of relatedJobs">
@@ -160,7 +179,7 @@
               <h4 class="widget-title">Job Location</h4>
               <div class="widget-content">
                 <div class="map-outer">
-                  <iframe class="map-canvas" [src]="safeMapUrl" title="Job location map" loading="lazy"
+                  <iframe class="map-canvas" *ngIf="safeMapUrl" [src]="safeMapUrl" title="Job location map" loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
               </div>

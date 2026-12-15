@@ -1,0 +1,137 @@
+<form class="resume-card resume-form" (ngSubmit)="save()">
+  <!-- <h2>Basic information</h2> -->
+  <p class="status" *ngIf="infoLoading">Loading your details…</p>
+  <div class="field-grid">
+    <div class="field field-wide profile-photo-field">
+      <div class="avatar-wrap">
+        <button type="button" class="avatar-btn" (click)="profilePhotoInput.click()" [disabled]="uploadingPhoto || infoSaving || infoLoading">
+          <img *ngIf="profilePhotoUrl" [src]="profilePhotoUrl" alt="Profile photo" />
+          <span *ngIf="!profilePhotoUrl">+</span>
+        </button>
+        <button
+          type="button"
+          class="avatar-remove"
+          *ngIf="profilePhotoUrl"
+          (click)="removeProfilePhoto()"
+          [disabled]="infoSaving || infoLoading"
+          aria-label="Remove photo"
+        >
+          ×
+        </button>
+      </div>
+      <label>Profile photo</label>
+      <input #profilePhotoInput id="profilePhoto" type="file" accept="image/*" hidden (change)="onProfilePhotoSelected($event)" />
+      <p class="file-name" *ngIf="uploadingPhoto">Uploading photo…</p>
+    </div>
+    <div class="field">
+      <label for="profileName">Name</label>
+      <input id="profileName" type="text" name="profileName" [(ngModel)]="profile.name" maxlength="120" [disabled]="infoSaving || infoLoading" />
+    </div>
+    <div class="field">
+      <label for="profileEmail">Email</label>
+      <input id="profileEmail" type="email" name="profileEmail" [(ngModel)]="profile.email" maxlength="160" [disabled]="infoSaving || infoLoading" />
+    </div>
+    <div class="field">
+      <label for="phoneNumber">Phone number</label>
+      <div class="phone-row">
+        <select id="countryCode" name="countryCode" [(ngModel)]="profile.countryCode" [disabled]="infoSaving || infoLoading">
+          <option value="">Code</option>
+          <option *ngIf="profile.countryCode && !countryKnown(profile.countryCode)" [value]="profile.countryCode">{{ profile.countryCode }}</option>
+          <option *ngFor="let country of countries" [value]="country.phoneCode">{{ country.phoneCode }}</option>
+        </select>
+        <input id="phoneNumber" type="tel" name="phoneNumber" [(ngModel)]="profile.phone" maxlength="15" placeholder="9876543210" [disabled]="infoSaving || infoLoading" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="dateOfBirth">Date of birth</label>
+      <input id="dateOfBirth" type="date" name="dateOfBirth" [(ngModel)]="profile.dateOfBirth" [disabled]="infoSaving || infoLoading" />
+    </div>
+    <div class="field">
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender" [(ngModel)]="profile.gender" [disabled]="infoSaving || infoLoading">
+        <option value="">Select</option>
+        <option *ngFor="let gender of genders" [value]="gender">{{ gender }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="headline">Headline</label>
+      <select id="headline" name="headlineChoice" [(ngModel)]="headlineChoice" (ngModelChange)="onHeadlinePicked($event)" [disabled]="infoSaving || infoLoading || addingHeadline">
+        <option value="">Select</option>
+        <option *ngFor="let role of headlineRoles" [value]="role.name">{{ role.name }}</option>
+        <option value="__other__">Other</option>
+      </select>
+      <div class="phone-row headline-other" *ngIf="headlineChoice === '__other__'">
+        <input
+          id="otherHeadline"
+          type="text"
+          name="otherHeadline"
+          [(ngModel)]="otherHeadline"
+          maxlength="160"
+          placeholder="Enter job role and press Enter"
+          (keydown.enter)="$event.preventDefault(); addOtherHeadline()"
+          [disabled]="infoSaving || infoLoading || addingHeadline"
+        />
+      </div>
+    </div>
+    <div class="field field-wide">
+      <label for="summary">Summary</label>
+      <textarea id="summary" name="summary" rows="4" [(ngModel)]="profile.summary" [disabled]="infoSaving || infoLoading"></textarea>
+    </div>
+    <div class="field">
+      <label for="addressLine1">Address line 1</label>
+      <input id="addressLine1" type="text" name="addressLine1" [(ngModel)]="profile.addressLine1" [disabled]="infoSaving || infoLoading" />
+    </div>
+    <div class="field">
+      <label for="addressLine2">Address line 2</label>
+      <input id="addressLine2" type="text" name="addressLine2" [(ngModel)]="profile.addressLine2" [disabled]="infoSaving || infoLoading" />
+    </div>
+    <div class="field">
+      <label for="addressLocation">Area</label>
+      <input id="addressLocation" type="text" name="addressLocation" [(ngModel)]="profile.addressLocation" [disabled]="infoSaving || infoLoading" />
+    </div>
+    <div class="field">
+      <label for="addressZip">PIN code</label>
+      <input id="addressZip" type="text" name="addressZip" [(ngModel)]="profile.addressZip" [disabled]="infoSaving || infoLoading" />
+    </div>
+    <div class="field">
+      <label for="currentLocationId">Current location</label>
+      <select id="currentLocationId" name="currentLocationId" [(ngModel)]="profile.currentLocationId" [disabled]="infoSaving || infoLoading">
+        <option value="">Select city</option>
+        <option *ngFor="let city of cityOptions" [value]="city.id">{{ city.name }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="expectedSalary">Expected salary</label>
+      <input id="expectedSalary" type="number" name="expectedSalary" min="0" [(ngModel)]="profile.expectedSalary" [disabled]="infoSaving || infoLoading" />
+    </div>
+    <div class="field">
+      <label>Preferred job types</label>
+      <div class="check-grid">
+        <label class="check" *ngFor="let jobType of preferredJobTypeOptions">
+          <input type="checkbox" [checked]="profile.preferredJobTypes.includes(jobType)" (change)="toggleJobType(jobType, $any($event.target).checked)" [disabled]="infoSaving || infoLoading" />
+          {{ jobType }}
+        </label>
+      </div>
+    </div>
+    <div class="field field-wide">
+      <label for="preferredLocations">Preferred locations</label>
+      <ng-select
+        id="preferredLocations"
+        name="preferredLocations"
+        class="preferred-locations"
+        [items]="cityOptions"
+        bindLabel="name"
+        bindValue="id"
+        [multiple]="true"
+        [closeOnSelect]="false"
+        [clearable]="true"
+        placeholder="Select one or more locations"
+        [(ngModel)]="profile.preferredLocationIds"
+        [disabled]="infoSaving || infoLoading"
+      ></ng-select>
+    </div>
+  </div>
+  <p class="form-error" *ngIf="infoError">{{ infoError }}</p>
+  <p class="file-name" *ngIf="infoMessage">{{ infoMessage }}</p>
+  <button type="submit" class="theme-btn btn-style-one" [disabled]="infoSaving || infoLoading">{{ infoSaving ? 'Saving…' : 'Save basic information' }}</button>
+</form>

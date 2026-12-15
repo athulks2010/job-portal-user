@@ -217,6 +217,20 @@
   line-height: 26px;
   color: var(--portal-muted);
   margin-bottom: 28px;
+  white-space: pre-line;
+}
+
+.detail-status {
+  padding: 80px 15px;
+  text-align: center;
+}
+
+.detail-status h4 {
+  margin-bottom: 8px;
+}
+
+.detail-status p {
+  margin-bottom: 20px;
 }
 
 .list-style-three {

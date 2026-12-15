@@ -1,0 +1,9 @@
+<form class="resume-card resume-form" (ngSubmit)="save()">
+  <h2>Skills</h2>
+  <p class="status" *ngIf="infoLoading">Loading your skills…</p>
+  <label for="skillsText">One skill per line</label>
+  <textarea id="skillsText" name="skillsText" rows="8" [(ngModel)]="skillsText" [disabled]="infoSaving || infoLoading"></textarea>
+  <p class="form-error" *ngIf="infoError">{{ infoError }}</p>
+  <p class="file-name" *ngIf="infoMessage">{{ infoMessage }}</p>
+  <button type="submit" class="theme-btn btn-style-one" [disabled]="infoSaving || infoLoading">{{ infoSaving ? 'Saving…' : 'Save skills' }}</button>
+</form>

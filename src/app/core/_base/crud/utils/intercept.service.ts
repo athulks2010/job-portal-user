@@ -51,7 +51,8 @@ export class InterceptService implements HttpInterceptor {
           request.url.includes("forgot-password") ||
           request.url.includes("reset-password") ||
           request.url.includes("change-password") ||
-          request.url.includes("refresh-token");
+          request.url.includes("refresh-token") ||
+          request.url.includes("/job/browse");
 
         if (error instanceof HttpErrorResponse && error.status === 401) {
           if (request.url.includes("refresh-token")) {
@@ -83,6 +84,7 @@ export class InterceptService implements HttpInterceptor {
       request.url.includes("verify-otp") ||
       request.url.includes("resend-otp") ||
       request.url.includes("signup") ||
+      request.url.includes("/job/browse") ||
       request.url.includes("https://geolocation-db.com/json/") ||
       request.url.includes("https://nominatim.openstreetmap.org/");
 
