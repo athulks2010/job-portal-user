@@ -11,6 +11,11 @@ export const apiUrl = {
   updateProfile: '/auth/member',
   profileMe: '/profile/me',
   profileUpdate: '/profile/update',
+
+  /* KYC */
+  kycPacket: '/kyc',
+  kycDocument: '/kyc/document',
+  kycPending: '/kyc/pending',
   getAllModules: '/module/all',
   getAllAdmins: '/admin/all',
   partnerKey: '/ptnrmngmt/auth/partnerkey',

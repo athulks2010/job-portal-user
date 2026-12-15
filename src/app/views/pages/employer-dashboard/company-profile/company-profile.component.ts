@@ -6,6 +6,17 @@ import { ProfileService } from '../../../../core/profile';
 import { CitiesService } from '../../../../core/location';
 import { UploadService } from '../../../../core/upload/_services/upload.service';
 
+export interface KycDocTypeDef {
+  type: number;
+  name: string;
+  mandatory: boolean;
+}
+
+export interface KycDocCard extends KycDocTypeDef {
+  doc: any | null;
+  uploading: boolean;
+}
+
 @Component({
   selector: 'app-company-profile',
   templateUrl: './company-profile.component.html',
@@ -16,11 +27,15 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
   loading = false;
   submitting = false;
   uploadingLogo = false;
+  isEditMode = false;
+  kycLoading = false;
 
   kycStatus = '';
   logoId = '';
   logoPreviewUrl = '';
   cities: any[] = [];
+  kycCards: KycDocCard[] = [];
+  private profileSnapshot: any = null;
 
   readonly companySizeOptions = [
     '1-10',
@@ -29,6 +44,14 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     '201-500',
     '501-1000',
     '1000+'
+  ];
+
+  readonly companyDocTypes: KycDocTypeDef[] = [
+    { type: 3001, name: 'Business Registration Certificate', mandatory: true },
+    { type: 3002, name: 'Business Tax ID (GST)', mandatory: true },
+    { type: 3003, name: 'Incorporation Certificate', mandatory: false },
+    { type: 3004, name: 'Owner / Authorised Signatory ID', mandatory: false },
+    { type: 3006, name: 'Bank Account Details', mandatory: false }
   ];
 
   private subscriptions: Subscription[] = [];
@@ -44,12 +67,20 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForm();
+    this.setFormEditable(false);
     this.loadCities();
     this.loadProfile();
+    this.loadKycPacket();
   }
 
   ngOnDestroy(): void {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
+  }
+
+  get cityName(): string {
+    const cityId = this.form?.get('address.city')?.value;
+    const match = this.cities.find((c) => String(c._id) === String(cityId));
+    return match?.name || '—';
   }
 
   initForm(): void {
@@ -75,6 +106,19 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
         phoneNumber: ['', Validators.compose([Validators.required, Validators.minLength(6)])]
       })
     });
+  }
+
+  enableEdit(): void {
+    this.isEditMode = true;
+    this.setFormEditable(true);
+  }
+
+  cancelEdit(): void {
+    this.isEditMode = false;
+    if (this.profileSnapshot) {
+      this.patchProfile(this.profileSnapshot);
+    }
+    this.setFormEditable(false);
   }
 
   loadProfile(): void {
@@ -109,7 +153,49 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     );
   }
 
+  loadKycPacket(): void {
+    this.kycLoading = true;
+    this.subscriptions.push(
+      this.profileService.getKycPacket('company').subscribe({
+        next: (res) => {
+          this.kycLoading = false;
+          const data = res?.data || res;
+          if (data?.kycStatus) {
+            this.kycStatus = data.kycStatus;
+          }
+          const items = Array.isArray(data?.items) ? data.items : [];
+          const byType = new Map<number, any>();
+          items.forEach((item: any) => byType.set(Number(item.documentType), item));
+
+          this.kycCards = this.companyDocTypes.map((def) => ({
+            ...def,
+            doc: byType.get(def.type) || null,
+            uploading: false
+          }));
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.kycLoading = false;
+          this.kycCards = this.companyDocTypes.map((def) => ({
+            ...def,
+            doc: null,
+            uploading: false
+          }));
+          this.layoutService.showActionNotification(
+            MessageType.danger,
+            'KYC',
+            err?.error?.message || 'Unable to load KYC certificates'
+          );
+          this.cdr.detectChanges();
+        }
+      })
+    );
+  }
+
   onLogoSelected(event: Event): void {
+    if (!this.isEditMode) {
+      return;
+    }
     const input = event.target as HTMLInputElement;
     const file = input?.files?.[0];
     if (!file) {
@@ -164,11 +250,81 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   clearLogo(): void {
+    if (!this.isEditMode) {
+      return;
+    }
     this.logoId = '';
     this.logoPreviewUrl = '';
   }
 
+  onKycFileSelected(event: Event, card: KycDocCard): void {
+    const input = event.target as HTMLInputElement;
+    const file = input?.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    card.uploading = true;
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folderName', 'company/kyc');
+
+    this.subscriptions.push(
+      this.uploadService.uploadFile(formData).subscribe({
+        next: (res) => {
+          if (res?.response?.code === 201 || res?.response?.code === 200) {
+            const uploaded = Array.isArray(res.data) ? res.data[0] : res.data;
+            const fileId = uploaded?._id;
+            if (!fileId) {
+              card.uploading = false;
+              input.value = '';
+              this.layoutService.showActionNotification(MessageType.danger, 'KYC', 'Upload did not return a file id');
+              this.cdr.detectChanges();
+              return;
+            }
+            this.saveKycDocument(card, fileId, input);
+          } else {
+            card.uploading = false;
+            input.value = '';
+            this.layoutService.showActionNotification(
+              MessageType.danger,
+              'KYC',
+              res?.message || 'Certificate upload failed'
+            );
+            this.cdr.detectChanges();
+          }
+        },
+        error: (err) => {
+          card.uploading = false;
+          input.value = '';
+          this.layoutService.showActionNotification(
+            MessageType.danger,
+            'KYC',
+            err?.error?.message || 'Certificate upload failed'
+          );
+          this.cdr.detectChanges();
+        }
+      })
+    );
+  }
+
+  openCertificate(card: KycDocCard): void {
+    const url = card?.doc?.frontUrl || card?.doc?.backUrl;
+    if (!url) {
+      this.layoutService.showActionNotification(MessageType.danger, 'KYC', 'No certificate file available');
+      return;
+    }
+    window.open(url, '_blank');
+  }
+
+  getDocStatus(card: KycDocCard): string {
+    return card?.doc?.status || card?.doc?.admin?.softCopy?.status || (card?.doc ? 'Pending' : 'Not uploaded');
+  }
+
   submit(): void {
+    if (!this.isEditMode) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.layoutService.showActionNotification(
@@ -234,6 +390,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
             if (data?.companyName) {
               this.patchProfile(data);
             }
+            this.isEditMode = false;
+            this.setFormEditable(false);
           } else {
             this.layoutService.showActionNotification(
               MessageType.danger,
@@ -271,13 +429,82 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     return control.hasError(validationType);
   }
 
+  private saveKycDocument(card: KycDocCard, fileId: string, input: HTMLInputElement): void {
+    const body: Record<string, any> = {
+      subjectType: 'company',
+      documentType: card.type,
+      documentName: card.name,
+      front: fileId
+    };
+
+    const request$ = card.doc?._id
+      ? this.profileService.updateKycDocument({ ...body, _id: card.doc._id })
+      : this.profileService.submitKycDocument(body);
+
+    this.subscriptions.push(
+      request$.subscribe({
+        next: (res) => {
+          card.uploading = false;
+          input.value = '';
+          const data = res?.data || res;
+          if (data?.kycStatus) {
+            this.kycStatus = data.kycStatus;
+          }
+          if (
+            res?.response?.code === 200 ||
+            res?.response?.code === 201 ||
+            res?.response?.code === 202 ||
+            data?.item ||
+            data?._id
+          ) {
+            this.layoutService.showActionNotification(
+              MessageType.success,
+              'KYC',
+              res?.message || `${card.name} saved successfully`
+            );
+            this.loadKycPacket();
+          } else {
+            this.layoutService.showActionNotification(
+              MessageType.danger,
+              'KYC',
+              res?.message || 'Unable to save KYC document'
+            );
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          card.uploading = false;
+          input.value = '';
+          this.layoutService.showActionNotification(
+            MessageType.danger,
+            'KYC',
+            err?.error?.message || 'Unable to save KYC document'
+          );
+          this.cdr.detectChanges();
+        }
+      })
+    );
+  }
+
+  private setFormEditable(editable: boolean): void {
+    if (!this.form) {
+      return;
+    }
+    if (editable) {
+      this.form.enable({ emitEvent: false });
+    } else {
+      this.form.disable({ emitEvent: false });
+    }
+  }
+
   private patchProfile(profile: any): void {
     const address = profile?.address || {};
     const contact = profile?.contactPerson || {};
     const phone = contact?.phone || {};
     const mobile = profile?.mobileNumber || {};
 
-    this.kycStatus = profile?.kycStatus || '';
+    this.profileSnapshot = profile;
+    this.kycStatus = profile?.kycStatus || this.kycStatus || '';
     this.logoId = typeof profile?.logo === 'string' ? profile.logo : profile?.logo?._id || '';
     this.logoPreviewUrl = profile?.logoUrl || '';
 
@@ -306,6 +533,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       },
       { emitEvent: false }
     );
+
+    this.setFormEditable(this.isEditMode);
 
     if (this.logoId && !this.logoPreviewUrl) {
       this.resolveLogoPreview(this.logoId);
