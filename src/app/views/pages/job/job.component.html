@@ -2,7 +2,8 @@
 <section class="page-title style-two">
   <div class="auto-container">
     <div class="title-outer">
-      <h1>There Are <span class="colored">93,178</span> Postings Here For you!</h1>
+      <h1 *ngIf="loading">Loading job postings...</h1>
+      <h1 *ngIf="!loading">There Are <span class="colored">{{ jobs.length }}</span> Postings Here For you!</h1>
       <p class="text">Discover your next career move, freelance gig, or internship</p>
     </div>
 
@@ -54,55 +55,21 @@
               <span class="la la-times" (click)="closeMobileFilters()"></span>
             </button>
 
-            <!-- Job Type Switchbox -->
-            <div class="switchbox-outer">
+            <div class="switchbox-outer" *ngIf="jobTypeOptions.length">
               <h4>Job type</h4>
               <ul class="switchbox">
-                <li>
+                <li *ngFor="let type of jobTypeOptions">
                   <label class="switch">
-                    <input type="checkbox" name="jobTypeFreelance" [(ngModel)]="jobTypes.freelance"
+                    <input type="checkbox" [name]="'jobType-' + type.label" [(ngModel)]="type.selected"
                       (ngModelChange)="onFilterChange()" />
                     <span class="slider round"></span>
-                    <span class="title">Freelance</span>
-                  </label>
-                </li>
-                <li>
-                  <label class="switch">
-                    <input type="checkbox" name="jobTypeFullTime" [(ngModel)]="jobTypes.fullTime"
-                      (ngModelChange)="onFilterChange()" />
-                    <span class="slider round"></span>
-                    <span class="title">Full Time</span>
-                  </label>
-                </li>
-                <li>
-                  <label class="switch">
-                    <input type="checkbox" name="jobTypeInternship" [(ngModel)]="jobTypes.internship"
-                      (ngModelChange)="onFilterChange()" />
-                    <span class="slider round"></span>
-                    <span class="title">Internship</span>
-                  </label>
-                </li>
-                <li>
-                  <label class="switch">
-                    <input type="checkbox" name="jobTypePartTime" [(ngModel)]="jobTypes.partTime"
-                      (ngModelChange)="onFilterChange()" />
-                    <span class="slider round"></span>
-                    <span class="title">Part Time</span>
-                  </label>
-                </li>
-                <li>
-                  <label class="switch">
-                    <input type="checkbox" name="jobTypeTemporary" [(ngModel)]="jobTypes.temporary"
-                      (ngModelChange)="onFilterChange()" />
-                    <span class="slider round"></span>
-                    <span class="title">Temporary</span>
+                    <span class="title">{{ type.label }}</span>
                   </label>
                 </li>
               </ul>
             </div>
 
-            <!-- Date Posted Checkboxes -->
-            <div class="checkbox-outer">
+            <div class="checkbox-outer" *ngIf="datePostedOptions.length > 1">
               <h4>Date Posted</h4>
               <ul class="checkboxes">
                 <li *ngFor="let opt of datePostedOptions">
@@ -113,21 +80,15 @@
               </ul>
             </div>
 
-            <!-- Experience Level Square Checkboxes -->
-            <div class="checkbox-outer">
+            <div class="checkbox-outer" *ngIf="experienceOptions.length">
               <h4>Experience Level</h4>
               <ul class="checkboxes square">
-                <li *ngFor="let exp of primaryExperienceOptions">
-                  <input [id]="'exp-' + exp.key" type="checkbox" [(ngModel)]="experienceLevels[exp.key]"
-                    (ngModelChange)="onFilterChange()" />
-                  <label [for]="'exp-' + exp.key">{{ exp.label }}</label>
+                <li *ngFor="let exp of visibleExperienceOptions">
+                  <input [id]="'exp-' + exp.label" type="checkbox" [name]="'exp-' + exp.label"
+                    [(ngModel)]="exp.selected" (ngModelChange)="onFilterChange()" />
+                  <label [for]="'exp-' + exp.label">{{ exp.label }}</label>
                 </li>
-                <li *ngIf="showMoreExperience">
-                  <input id="exp-fivePlus" type="checkbox" [(ngModel)]="experienceLevels.fivePlus"
-                    (ngModelChange)="onFilterChange()" />
-                  <label for="exp-fivePlus">5+ Years</label>
-                </li>
-                <li>
+                <li *ngIf="experienceOptions.length > 5">
                   <button type="button" class="view-more" (click)="showMoreExperience = !showMoreExperience">
                     <span class="icon la" [ngClass]="showMoreExperience ? 'la-minus' : 'la-plus'"></span>
                     {{ showMoreExperience ? 'View Less' : 'View More' }}
@@ -136,22 +97,21 @@
               </ul>
             </div>
 
-            <!-- Salary Range Filter -->
-            <div class="range-slider-one salary-range">
+            <div class="range-slider-one salary-range" *ngIf="showSalaryFilter">
               <h4>Salary</h4>
               <div class="salary-range-slider-wrap">
-                <input type="range" class="salary-range-input" min="20000" max="120000" step="5000"
-                  [(ngModel)]="salaryMaxFilter" (ngModelChange)="onFilterChange()" aria-label="Maximum salary filter" />
+                <input type="range" class="salary-range-input" [min]="salarySliderMin" [max]="salarySliderMax"
+                  [step]="salaryStep" [(ngModel)]="salaryMaxFilter" (ngModelChange)="onFilterChange()"
+                  aria-label="Maximum salary filter" />
               </div>
               <div class="input-outer">
                 <div class="amount-outer">
-                  <span class="amount">₹0 - ₹{{ salaryMaxFilter / 1000 | number: '1.0-0' }}k</span>
+                  <span class="amount">{{ salaryRangeLabel }}</span>
                 </div>
               </div>
             </div>
 
-            <!-- Tags Filter -->
-            <div class="filter-block">
+            <div class="filter-block" *ngIf="tags.length">
               <h4>Tags</h4>
               <ul class="tags-style-one">
                 <li *ngFor="let tag of tags">
@@ -169,7 +129,7 @@
             <p>
               Advertise your jobs to millions of monthly users and search 15.8 million CVs in our database.
             </p>
-            <a href="javascript:void(0)" (click)="openEmployerRegister()" class="theme-btn btn-style-one bg-blue">
+            <a routerLink="/auth/register" class="theme-btn btn-style-one bg-blue">
               <span class="btn-title">Start Recruiting Now</span>
             </a>
             <div class="image" aria-hidden="true">
@@ -219,8 +179,21 @@
             </div>
           </div>
 
+          <div class="empty-jobs-state" *ngIf="loading">
+            <h4>Loading jobs</h4>
+            <p>Fetching openings from the database.</p>
+          </div>
+
+          <div class="empty-jobs-state" *ngIf="!loading && loadError">
+            <h4>Could not load jobs</h4>
+            <p>{{ loadError }}</p>
+            <button type="button" class="theme-btn btn-style-one" (click)="loadJobs()">
+              Try again
+            </button>
+          </div>
+
           <!-- Job Listings -->
-          <div class="job-listings-list" *ngIf="pagedJobs.length > 0; else emptyState">
+          <div class="job-listings-list" *ngIf="!loading && !loadError && pagedJobs.length > 0">
             <div class="job-block" *ngFor="let job of pagedJobs">
               <div class="inner-box">
                 <div class="content">
@@ -239,6 +212,7 @@
                   <ul class="job-other-info">
                     <li class="time">{{ job.jobTypeLabel }}</li>
                     <li class="privacy" *ngIf="job.privacyLabel">{{ job.privacyLabel }}</li>
+                    <li class="privacy" *ngIf="job.statusLabel">{{ job.statusLabel }}</li>
                     <li class="required" *ngIf="job.isUrgent">Urgent</li>
                   </ul>
                   <button type="button" class="bookmark-btn" [class.active]="job.bookmarked"
@@ -250,18 +224,17 @@
             </div>
           </div>
 
-          <ng-template #emptyState>
-            <div class="empty-jobs-state">
-              <h4>No matching jobs found</h4>
-              <p>Try adjusting your search keywords, location, or active filters.</p>
-              <button type="button" class="theme-btn btn-style-one" (click)="resetFilters()">
-                Reset All Filters
-              </button>
-            </div>
-          </ng-template>
+          <div class="empty-jobs-state" *ngIf="!loading && !loadError && pagedJobs.length === 0">
+            <h4>{{ jobs.length === 0 ? 'No jobs in the database' : 'No matching jobs found' }}</h4>
+            <p *ngIf="jobs.length === 0">Jobs saved in the database will show up here.</p>
+            <p *ngIf="jobs.length > 0">Try adjusting your search keywords, location, or active filters.</p>
+            <button *ngIf="jobs.length > 0" type="button" class="theme-btn btn-style-one" (click)="resetFilters()">
+              Reset All Filters
+            </button>
+          </div>
 
           <!-- Pagination -->
-          <nav class="ls-pagination" *ngIf="filteredJobs.length > 0" aria-label="Job listings pagination">
+          <nav class="ls-pagination" *ngIf="!loading && !loadError && filteredJobs.length > 0" aria-label="Job listings pagination">
             <ul>
               <li class="prev">
                 <a href="javascript:void(0)" [class.disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)"

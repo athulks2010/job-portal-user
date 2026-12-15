@@ -78,7 +78,9 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { CustomLoaderService } from 'src/app/core/_base/layout/services/custom-loader.service';
 import { DocumentEditorComponent } from './crud/document-editor/document-editor.component';
 import { LocationAutocompleteComponent } from './crud/location-autocomplete/location-autocomplete.component';
-import { LoginDialogComponent } from './auth/login-dialog/login-dialog.component';
+import { LoginComponent } from '../pages/auth/login/login.component';
+import { LoginDialogComponent } from '../pages/auth/dialog-view/login-dialog/login-dialog.component';
+import { JobSeekerRegisterComponent } from '../pages/auth/dialog-view/job-seeker-register/job-seeker-register.component';
 
 
 
@@ -112,7 +114,9 @@ import { LoginDialogComponent } from './auth/login-dialog/login-dialog.component
     SettingsComponent,
     DocumentEditorComponent,
     LocationAutocompleteComponent,
+    LoginComponent,
     LoginDialogComponent,
+    JobSeekerRegisterComponent,
     
     
   ],
@@ -186,7 +190,9 @@ import { LoginDialogComponent } from './auth/login-dialog/login-dialog.component
     SettingsComponent,
     DocumentEditorComponent,
     LocationAutocompleteComponent,
+    LoginComponent,
     LoginDialogComponent,
+    JobSeekerRegisterComponent,
     CustomPaginationModule
   ],
   // entryComponents: [

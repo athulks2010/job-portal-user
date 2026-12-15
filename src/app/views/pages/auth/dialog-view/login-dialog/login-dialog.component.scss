@@ -5,7 +5,7 @@
 
 .portal-login-dialog {
   position: relative;
-  padding: 36px 34px 30px;
+  padding: 36px 34px 28px;
   background: var(--portal-surface);
   border-radius: 10px;
 }
@@ -34,7 +34,7 @@
 }
 
 .dialog-header {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
   padding-right: 36px;
 
   h3 {
@@ -51,47 +51,6 @@
     line-height: 20px;
     color: var(--portal-muted);
     margin: 0;
-  }
-}
-
-.role-switcher {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 5px;
-  background: var(--portal-surface-soft);
-  border-radius: 10px;
-  margin-bottom: 22px;
-
-  .role-tab {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 42px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--portal-muted);
-    font-family: var(--font-family-base);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.25s ease;
-
-    span {
-      font-size: 17px;
-    }
-
-    &:hover:not(.active) {
-      color: var(--portal-heading);
-    }
-
-    &.active {
-      background: var(--portal-primary);
-      color: var(--portal-surface);
-      box-shadow: 0 4px 12px rgba(25, 103, 210, 0.22);
-    }
   }
 }
 
@@ -200,7 +159,7 @@
       transition: all 0.2s ease;
     }
 
-    input:checked + .custom-checkbox {
+    input:checked+.custom-checkbox {
       background: var(--portal-primary);
       border-color: var(--portal-primary);
 
@@ -249,9 +208,132 @@
 
   .bottom-box {
     text-align: center;
-    margin-top: 20px;
+    margin-top: 18px;
     font-size: 14px;
     color: var(--portal-muted);
+  }
+}
+
+.auth-divider {
+  position: relative;
+  text-align: center;
+  margin: 18px 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--portal-border-light);
+  }
+
+  span {
+    position: relative;
+    display: inline-block;
+    padding: 0 12px;
+    background: var(--portal-surface);
+    font-size: 13px;
+    color: var(--portal-muted);
+  }
+}
+
+.google-auth-btn {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--portal-border-light);
+  border-radius: 8px;
+  background: var(--portal-surface);
+  color: var(--portal-heading);
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--portal-surface-soft);
+    border-color: var(--portal-border);
+  }
+}
+
+.phone-row {
+  display: flex;
+  gap: 10px;
+
+  .country-code-input {
+    width: 82px !important;
+    flex: 0 0 82px;
+    text-align: center;
+    padding: 0 10px !important;
+  }
+
+  .phone-number-input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.otp-info-banner {
+  background: var(--portal-primary-soft);
+  color: var(--portal-heading);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 20px;
+  margin-bottom: 18px;
+}
+
+.otp-input {
+  text-align: center;
+  font-size: 22px !important;
+  font-weight: 600;
+  letter-spacing: 10px;
+}
+
+.otp-resend-row {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    text-decoration: none;
+  }
+}
+
+.employer-switch-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--portal-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--portal-muted);
+
+  .employer-switch-link {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: var(--font-family-base);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--portal-primary);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 

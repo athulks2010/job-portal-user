@@ -1,9 +1,6 @@
 <div class="page-wrapper">
   <!-- Banner Section -->
-  <section
-    class="banner-section"
-    (mousemove)="onBannerMouseMove($event)"
-    (mouseleave)="onBannerMouseLeave()">
+  <section class="banner-section" (mousemove)="onBannerMouseMove($event)" (mouseleave)="onBannerMouseLeave()">
     <div class="auto-container">
       <div class="row align-items-center">
         <div class="content-column col-lg-7 col-md-12 col-sm-12">
@@ -19,21 +16,12 @@
                 <div class="row no-gutters align-items-center">
                   <div class="form-group col-lg-5 col-md-12 col-sm-12">
                     <span class="icon flaticon-search-1"></span>
-                    <input
-                      type="text"
-                      name="keyword"
-                      [(ngModel)]="searchKeyword"
-                      placeholder="Job title, keywords, or company"
-                    />
+                    <input type="text" name="keyword" [(ngModel)]="searchKeyword"
+                      placeholder="Job title, keywords, or company" />
                   </div>
                   <div class="form-group col-lg-4 col-md-12 col-sm-12 location">
                     <span class="icon flaticon-map-locator"></span>
-                    <input
-                      type="text"
-                      name="location"
-                      [(ngModel)]="searchLocation"
-                      placeholder="City or postcode"
-                    />
+                    <input type="text" name="location" [(ngModel)]="searchLocation" placeholder="City or postcode" />
                   </div>
                   <div class="form-group col-lg-3 col-md-12 col-sm-12 btn-box">
                     <button type="submit" class="theme-btn btn-style-one">
@@ -65,11 +53,7 @@
             </div>
 
             <figure class="main-image" *ngIf="!heroImgError">
-              <img
-                src="assets/background/banner-img-1.png"
-                alt="Find local jobs"
-                (error)="heroImgError = true"
-              />
+              <img src="assets/background/banner-img-1.png" alt="Find local jobs" (error)="heroImgError = true" />
             </figure>
 
             <!-- Fallback Visual if image fails to load -->
@@ -129,13 +113,8 @@
 
       <div class="row">
         <div class="category-block col-lg-4 col-md-6 col-sm-12" *ngFor="let cat of categories">
-          <div
-            class="inner-box"
-            [class.active-cat]="selectedCategory === cat.name"
-            (click)="selectCategory(cat.name)"
-            role="button"
-            tabindex="0"
-          >
+          <div class="inner-box" [class.active-cat]="selectedCategory === cat.name" (click)="selectCategory(cat.name)"
+            role="button" tabindex="0">
             <div class="content">
               <span class="icon" [ngClass]="cat.icon"></span>
               <h4><a href="javascript:void(0);">{{ cat.name }}</a></h4>
@@ -175,13 +154,8 @@
                 <li class="privacy">{{ job.privacy }}</li>
                 <li class="required">{{ job.urgency }}</li>
               </ul>
-              <button
-                type="button"
-                class="bookmark-btn"
-                [class.bookmarked]="job.bookmarked"
-                (click)="toggleBookmark(job)"
-                aria-label="Bookmark job"
-              >
+              <button type="button" class="bookmark-btn" [class.bookmarked]="job.bookmarked"
+                (click)="toggleBookmark(job)" aria-label="Bookmark job">
                 <span class="flaticon-bookmark"></span>
               </button>
             </div>
@@ -265,7 +239,8 @@
               <li>Capitalize on low hanging fruit to identify</li>
               <li>But I must explain to you how all this</li>
             </ul>
-            <a href="javascript:void(0)" (click)="goToAuth('register', 'job-seeker')" class="theme-btn btn-style-one bg-blue">
+            <a href="javascript:void(0)" (click)="goToAuth('register', 'job-seeker')"
+              class="theme-btn btn-style-one bg-blue">
               <span class="btn-title">Get Started</span>
             </a>
           </div>
@@ -402,7 +377,7 @@
               Advertise your jobs to thousands of local users and search<br />
               verified candidates in our database.
             </div>
-            <a href="javascript:void(0)" (click)="goToAuth('register', 'employer')" class="theme-btn btn-style-one bg-blue">
+            <a routerLink="/auth/register" class="theme-btn btn-style-one bg-blue">
               <span class="btn-title">Start Recruiting Now</span>
             </a>
           </div>

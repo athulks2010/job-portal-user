@@ -1,7 +1,10 @@
 export const apiUrl = {
   /* Authentication & Profile */
   login: '/auth/login',
-  register: '/auth/register',
+  jobseekerRegister: '/jobseeker/register',
+  jobseekerVerifyOtp: '/jobseeker/verify-otp',
+  companyRegister: '/company/register',
+  jobseekerResendOtp: '/jobseeker/resend-otp',
   forgotPassword: '/auth/forgot-password',
   resetPassword: '/auth/reset-password',
   refreshToken: '/auth/refresh-token',
@@ -38,8 +41,12 @@ export const apiUrl = {
   jobRenew: '/job/renew',
   jobCompanyReview: '/job/company-review',
   getAllJobs: '/job/all',
+  jobBrowse: '/job/browse',
+  jobBrowseSingle: '/job/browse/single',
   jobsNearby: '/job/nearby',
   getAllJobRoles: '/job-role/all',
+  jobRoleDropdown: '/job-role/dropdown',
+  jobRoleOther: '/job-role/other',
   jobRoleCreate: '/job-role/create',
 
   /* Companies */
@@ -96,6 +103,7 @@ export const apiUrl = {
   getAllLocalities: '/locality/all',
   localityAutocomplete: '/locality/autocomplete',
   localityGeocode: '/locality/geocode',
+  getAllCities: '/city/all',
 
   /* File Upload */
   getFileUploadSingle: '/file-upload/single',
@@ -105,6 +113,14 @@ export const apiUrl = {
   getUploadedFile: '/file-upload/image',
   getUploadedFilePresign: '/file-upload/presignurl',
   deleteFileUpload: '/file-upload/delete',
+
+  /* Job seeker resumes */
+  resumeMine: '/resume/mine',
+  resumeCreate: '/resume/create',
+  resumeDefault: '/resume/default',
+  resumeDelete: '/resume/delete',
+  profileMe: '/profile/me',
+  profileUpdate: '/profile/update',
 
   /* Documents & Remarks */
   document: '/documents/single',

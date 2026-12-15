@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Output, EventEmitter, Inject, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, Inject, HostListener, ChangeDetectorRef } from '@angular/core';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -16,7 +16,7 @@ import { select, Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { currentUser, isLoggedIn } from '../../../core/auth';
 import { AppState } from '../../../core/reducers';
-import { LoginDialogComponent } from '../../partials/auth/login-dialog/login-dialog.component';
+import { LoginDialogComponent } from '../../pages/auth/dialog-view/login-dialog/login-dialog.component';
 
 @Component({
   selector: 'app-topbar',
@@ -43,7 +43,8 @@ export class TopbarComponent implements OnInit, OnDestroy {
     public loader: LoadingBarService,
     private authService: AuthService,
     private dialog: MatDialog,
-    private store: Store<AppState>
+    private store: Store<AppState>,
+    private cdr: ChangeDetectorRef
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -74,11 +75,17 @@ export class TopbarComponent implements OnInit, OnDestroy {
         this.isLoggedIn = !!loggedIn && !!localStorage.getItem(environment.accessTokenKey);
         if (!this.isLoggedIn) {
           this.isCompany = false;
+        } else {
+          this.syncSessionState();
         }
+        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       }),
       this.store.pipe(select(currentUser)).subscribe((user: any) => {
         if (user) {
           this.isCompany = user?.userType === 'company';
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         }
       })
     );
@@ -102,13 +109,13 @@ export class TopbarComponent implements OnInit, OnDestroy {
     }
   }
 
-  openLoginDialog(mode: 'login' | 'register' = 'login', role: 'job-seeker' | 'employer' = 'job-seeker'): void {
+  openLoginDialog(mode: 'login' | 'register' = 'login'): void {
     const dialogRef = this.dialog.open(LoginDialogComponent, {
       width: '480px',
       maxWidth: '95vw',
       autoFocus: false,
       panelClass: 'portal-auth-dialog',
-      data: { mode, role }
+      data: { mode }
     });
 
     dialogRef.afterClosed().subscribe((loggedIn) => {

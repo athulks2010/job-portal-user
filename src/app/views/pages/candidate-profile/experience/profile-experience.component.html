@@ -1,0 +1,61 @@
+<form class="resume-card resume-form" (ngSubmit)="save()">
+  <h2>Experience</h2>
+  <p class="status" *ngIf="infoLoading">Loading your experience…</p>
+  <p class="status" *ngIf="!infoLoading && !profile.experience.length">No experience added yet.</p>
+  <div class="entry" *ngFor="let row of profile.experience; let i = index">
+    <div class="entry-head">
+      <strong>Experience {{ i + 1 }}</strong>
+      <button type="button" class="link-btn" (click)="removeExperience(i)">Remove</button>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Company</label>
+        <input type="text" [name]="'expCompany' + i" [(ngModel)]="row.companyName" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>Job title</label>
+        <input type="text" [name]="'expTitle' + i" [(ngModel)]="row.jobTitle" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>Employment type</label>
+        <select [name]="'expType' + i" [(ngModel)]="row.employmentType" [disabled]="infoSaving">
+          <option *ngFor="let jobType of jobTypes" [value]="jobType">{{ jobType }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Department</label>
+        <input type="text" [name]="'expDept' + i" [(ngModel)]="row.department" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>Job location</label>
+        <input type="text" [name]="'expLoc' + i" [(ngModel)]="row.jobLocation" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>Salary</label>
+        <input type="number" min="0" [name]="'expSalary' + i" [(ngModel)]="row.salary" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>Start date</label>
+        <input type="date" [name]="'expStart' + i" [(ngModel)]="row.startDate" [disabled]="infoSaving" />
+      </div>
+      <div class="field">
+        <label>End date</label>
+        <input type="date" [name]="'expEnd' + i" [(ngModel)]="row.endDate" [disabled]="infoSaving || row.isCurrentlyWorking" />
+      </div>
+      <div class="field field-wide">
+        <label class="check">
+          <input type="checkbox" [name]="'expCurrent' + i" [(ngModel)]="row.isCurrentlyWorking" [disabled]="infoSaving" />
+          Currently working
+        </label>
+      </div>
+      <div class="field field-wide">
+        <label>Responsibilities</label>
+        <textarea rows="3" [name]="'expResp' + i" [(ngModel)]="row.responsibilities" [disabled]="infoSaving"></textarea>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="link-btn add-row" (click)="addExperience()">Add experience</button>
+  <p class="form-error" *ngIf="infoError">{{ infoError }}</p>
+  <p class="file-name" *ngIf="infoMessage">{{ infoMessage }}</p>
+  <button type="submit" class="theme-btn btn-style-one" [disabled]="infoSaving || infoLoading">{{ infoSaving ? 'Saving…' : 'Save experience' }}</button>
+</form>

@@ -3,7 +3,6 @@ import { ModuleWithProviders, NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
 // NGRX
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -20,69 +19,71 @@ import { ResetPasswordComponent } from './reset-password/reset-password.componen
 import { LockScreenComponent } from './lock-screen/lock-screen.component';
 
 const routes: Routes = [
-	{
-		path: '',
-		component: AuthComponent,
-		children: [
-			{
-				path: '',
-				redirectTo: 'login',
-				pathMatch: 'full'
-			},
-			{
-				path: 'login',
-				component: LoginComponent,
-				data: { returnUrl: window.location.pathname }
-			},
-			{
-				path: 'register',
-				component: RegisterComponent,
-				data: { returnUrl: window.location.pathname }
-			},
-			{
-				path: 'lock',
-				component: LockScreenComponent,
-				data: { returnUrl: window.location.pathname }
-			},
-			{
-				path: 'forgot-password',
-				component: ForgotPasswordComponent,
-			},
-			{
-				path: 'reset-password',
-				component: ResetPasswordComponent
-			},
-			{
-				path: 'change-password',
-				component: ResetPasswordComponent
-			},
-		]
-	}
+  {
+    path: '',
+    component: AuthComponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'login',
+        pathMatch: 'full'
+      },
+      {
+        path: 'login',
+        component: LoginComponent,
+        data: { returnUrl: window.location.pathname }
+      },
+      {
+        path: 'register',
+        component: RegisterComponent,
+        data: { returnUrl: window.location.pathname }
+      },
+      {
+        path: 'lock',
+        component: LockScreenComponent,
+        data: { returnUrl: window.location.pathname }
+      },
+      {
+        path: 'forgot-password',
+        component: ForgotPasswordComponent
+      },
+      {
+        path: 'reset-password',
+        component: ResetPasswordComponent
+      },
+      {
+        path: 'change-password',
+        component: ResetPasswordComponent
+      }
+    ]
+  }
 ];
 
 @NgModule({
-	declarations: [AuthComponent, LoginComponent, RegisterComponent, ForgotPasswordComponent, ResetPasswordComponent, LockScreenComponent],
-	imports: [
-		CommonModule,
-		FormsModule,
-		ReactiveFormsModule,
-		RouterModule.forChild(routes),
-		StoreModule.forFeature('auth', authReducer),
-		EffectsModule.forFeature([AuthEffects]),
-		PartialsModule
-	],
-	providers: [
-	],
-	schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  declarations: [
+    AuthComponent,
+    RegisterComponent,
+    ForgotPasswordComponent,
+    ResetPasswordComponent,
+    LockScreenComponent
+  ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    RouterModule.forChild(routes),
+    StoreModule.forFeature('auth', authReducer),
+    EffectsModule.forFeature([AuthEffects]),
+    PartialsModule
+  ],
+  providers: [],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class AuthModule {
-	static forRoot(): ModuleWithProviders<AuthModule> {
-		return {
-			ngModule: AuthModule,
-			providers: [
-				AuthService,
-				AuthGuard
-			]
-		};
-	}
+  static forRoot(): ModuleWithProviders<AuthModule> {
+    return {
+      ngModule: AuthModule,
+      providers: [AuthService, AuthGuard]
+    };
+  }
 }

@@ -1,1 +1,33 @@
-<p>candidate-profile works!</p>
+<section class="resume-page">
+  <div class="auto-container">
+    <div class="resume-head">
+      <h1>My <span class="colored">Profile</span></h1>
+      <p *ngIf="!isJobSeeker">Log in as a job seeker to manage your profile.</p>
+    </div>
+
+    <div class="resume-card" *ngIf="!loggedIn">
+      <p>Log in as a job seeker to view your profile.</p>
+      <button type="button" class="theme-btn btn-style-one" (click)="openLogin()">Log in</button>
+    </div>
+
+    <div class="resume-card" *ngIf="loggedIn && !isJobSeeker">
+      <p>This profile is available on job seeker accounts.</p>
+    </div>
+
+    <ng-container *ngIf="isJobSeeker">
+      <div class="profile-switch" role="tablist">
+        <button type="button" role="tab" [class.active]="section === 'basic'" (click)="showSection('basic')">Basic information</button>
+        <button type="button" role="tab" [class.active]="section === 'education'" (click)="showSection('education')">Education</button>
+        <button type="button" role="tab" [class.active]="section === 'skills'" (click)="showSection('skills')">Skills</button>
+        <button type="button" role="tab" [class.active]="section === 'experience'" (click)="showSection('experience')">Experience</button>
+        <button type="button" role="tab" [class.active]="section === 'resume'" (click)="showSection('resume')">Resumes</button>
+      </div>
+
+      <app-profile-basic *ngIf="section === 'basic'"></app-profile-basic>
+      <app-profile-education *ngIf="section === 'education'"></app-profile-education>
+      <app-profile-skills *ngIf="section === 'skills'"></app-profile-skills>
+      <app-profile-experience *ngIf="section === 'experience'"></app-profile-experience>
+      <app-profile-resumes *ngIf="section === 'resume'"></app-profile-resumes>
+    </ng-container>
+  </div>
+</section>

@@ -1,0 +1,41 @@
+<div class="portal-login-dialog">
+  <button
+    type="button"
+    class="dialog-close-btn"
+    aria-label="Close login popup"
+    (click)="close()"
+  >
+    <span class="la la-times"></span>
+  </button>
+
+  <div class="dialog-header">
+    <h3>{{ mode === 'login' ? 'Sign In to Kerala Local Jobs' : 'Create Candidate Account' }}</h3>
+    <p class="dialog-subtitle">
+      {{ mode === 'login'
+        ? 'Sign in with your Candidate or Employer account'
+        : 'Quick signup to start applying for local jobs' }}
+    </p>
+  </div>
+
+  <app-login
+    *ngIf="mode === 'login'"
+    [isDialog]="true"
+    (loginSuccess)="onLoginSuccess()"
+    (switchToRegister)="switchMode('register')"
+    (closeDialog)="close()"
+  ></app-login>
+
+  <app-job-seeker-register
+    *ngIf="mode === 'register'"
+    (registered)="onRegistered()"
+    (loginSuccess)="onLoginSuccess()"
+    (switchToLogin)="switchMode('login')"
+  ></app-job-seeker-register>
+
+  <div class="employer-switch-box">
+    <span>Hiring for your company?</span>
+    <button type="button" class="employer-switch-link" (click)="goToEmployerRegister()">
+      Register as Employer
+    </button>
+  </div>
+</div>

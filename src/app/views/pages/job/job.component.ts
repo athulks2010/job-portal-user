@@ -1,33 +1,19 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthDialogService } from '../../../core/auth';
+import {
+  JobListingItem,
+  JobsService,
+  toJobListing,
+} from 'src/app/core/job/_services/job.service';
 
-export type JobTypeKey = 'freelance' | 'fullTime' | 'internship' | 'partTime' | 'temporary';
-export type DatePostedKey = 'all' | 'lastHour' | 'last24Hours' | 'last7Days' | 'last14Days' | 'last30Days';
-export type ExperienceKey = 'fresh' | 'oneYear' | 'twoYears' | 'threeYears' | 'fourYears' | 'fivePlus';
-
-export interface JobListingItem {
-  id: number;
-  title: string;
-  company: string;
-  companyCode: string;
-  badgeVariant: 'primary' | 'dark' | 'warning' | 'success' | 'danger' | 'info';
-  category: string;
-  location: string;
-  postedText: string;
-  postedHoursAgo: number;
-  salaryText: string;
-  salaryMin: number;
-  salaryMax: number;
-  jobType: JobTypeKey;
-  jobTypeLabel: string;
-  privacyLabel?: 'Private' | 'Public';
-  isUrgent?: boolean;
-  experience: ExperienceKey;
-  tags: string[];
-  bookmarked: boolean;
+interface FilterOption {
+  label: string;
+  selected: boolean;
 }
+
+export type DatePostedKey = 'all' | 'lastHour' | 'last24Hours' | 'last7Days' | 'last14Days' | 'last30Days';
 
 @Component({
   selector: 'app-job',
@@ -40,305 +26,38 @@ export class JobComponent implements OnInit, OnDestroy {
   location = '';
   selectedCategory = '';
 
-  jobTypes: Record<JobTypeKey, boolean> = {
-    freelance: false,
-    fullTime: false,
-    internship: false,
-    partTime: false,
-    temporary: false
-  };
+  jobTypeOptions: FilterOption[] = [];
+  experienceOptions: FilterOption[] = [];
+  showMoreExperience = false;
 
   selectedDatePosted: DatePostedKey = 'all';
+  datePostedOptions: { key: DatePostedKey; label: string }[] = ALL_DATE_POSTED_OPTIONS;
 
-  experienceLevels: Record<ExperienceKey, boolean> = {
-    fresh: false,
-    oneYear: false,
-    twoYears: false,
-    threeYears: false,
-    fourYears: false,
-    fivePlus: false
-  };
-
-  showMoreExperience = false;
-  salaryMaxFilter = 120000;
+  showSalaryFilter = false;
+  salarySliderMin = 0;
+  salarySliderMax = 0;
+  salaryStep = 5000;
+  salaryMaxFilter = 0;
   selectedTag = '';
   sortBy: 'newest' | 'default' | 'salaryHigh' | 'salaryLow' = 'newest';
   pageSize = 10;
   currentPage = 1;
   mobileFiltersOpen = false;
 
-  readonly categories: string[] = [
-    'Design & Creative',
-    'Development & IT',
-    'Marketing & Sales',
-    'Accounting / Finance',
-    'Healthcare',
-    'Customer Service'
-  ];
-
-  readonly datePostedOptions: { key: DatePostedKey; label: string }[] = [
-    { key: 'all', label: 'All' },
-    { key: 'lastHour', label: 'Last Hour' },
-    { key: 'last24Hours', label: 'Last 24 Hours' },
-    { key: 'last7Days', label: 'Last 7 Days' },
-    { key: 'last14Days', label: 'Last 14 Days' },
-    { key: 'last30Days', label: 'Last 30 Days' }
-  ];
-
-  readonly primaryExperienceOptions: { key: ExperienceKey; label: string }[] = [
-    { key: 'fresh', label: 'Fresh' },
-    { key: 'oneYear', label: '1 Year' },
-    { key: 'twoYears', label: '2 Years' },
-    { key: 'threeYears', label: '3 Years' },
-    { key: 'fourYears', label: '4 Years' }
-  ];
-
-  readonly tags: string[] = [
-    'App',
-    'Administrative',
-    'Android',
-    'Wordpress',
-    'Design',
-    'React'
-  ];
-
-  readonly jobs: JobListingItem[] = [
-    {
-      id: 1,
-      title: 'Software Engineer (Android), Libraries',
-      company: 'Segment',
-      companyCode: 'SG',
-      badgeVariant: 'primary',
-      category: 'Development & IT',
-      location: 'Kochi, Kerala',
-      postedText: '11 hours ago',
-      postedHoursAgo: 11,
-      salaryText: '₹45k - ₹65k',
-      salaryMin: 45000,
-      salaryMax: 65000,
-      jobType: 'fullTime',
-      jobTypeLabel: 'Full Time',
-      privacyLabel: 'Private',
-      isUrgent: true,
-      experience: 'twoYears',
-      tags: ['Android', 'App'],
-      bookmarked: false
-    },
-    {
-      id: 2,
-      title: 'Recruiting Coordinator',
-      company: 'Catalyst',
-      companyCode: 'CT',
-      badgeVariant: 'dark',
-      category: 'Customer Service',
-      location: 'Trivandrum, Kerala',
-      postedText: '6 hours ago',
-      postedHoursAgo: 6,
-      salaryText: '₹28k - ₹38k',
-      salaryMin: 28000,
-      salaryMax: 38000,
-      jobType: 'freelance',
-      jobTypeLabel: 'Freelance',
-      privacyLabel: 'Private',
-      isUrgent: true,
-      experience: 'oneYear',
-      tags: ['Administrative'],
-      bookmarked: false
-    },
-    {
-      id: 3,
-      title: 'Product Manager, Studio',
-      company: 'Invision',
-      companyCode: 'IN',
-      badgeVariant: 'danger',
-      category: 'Design & Creative',
-      location: 'Kozhikode, Kerala',
-      postedText: '2 days ago',
-      postedHoursAgo: 48,
-      salaryText: '₹55k - ₹80k',
-      salaryMin: 55000,
-      salaryMax: 80000,
-      jobType: 'partTime',
-      jobTypeLabel: 'Part Time',
-      privacyLabel: 'Private',
-      isUrgent: true,
-      experience: 'threeYears',
-      tags: ['Design', 'App'],
-      bookmarked: false
-    },
-    {
-      id: 4,
-      title: 'Senior Product Designer',
-      company: 'Upwork',
-      companyCode: 'UP',
-      badgeVariant: 'success',
-      category: 'Design & Creative',
-      location: 'Kochi, Kerala',
-      postedText: '4 days ago',
-      postedHoursAgo: 96,
-      salaryText: '₹60k - ₹90k',
-      salaryMin: 60000,
-      salaryMax: 90000,
-      jobType: 'temporary',
-      jobTypeLabel: 'Temporary',
-      privacyLabel: 'Private',
-      isUrgent: true,
-      experience: 'fourYears',
-      tags: ['Design', 'React'],
-      bookmarked: false
-    },
-    {
-      id: 5,
-      title: 'Senior Full Stack Engineer, Creator Success',
-      company: 'Medium',
-      companyCode: 'MD',
-      badgeVariant: 'dark',
-      category: 'Development & IT',
-      location: 'Thrissur, Kerala',
-      postedText: '1 day ago',
-      postedHoursAgo: 24,
-      salaryText: '₹70k - ₹110k',
-      salaryMin: 70000,
-      salaryMax: 110000,
-      jobType: 'fullTime',
-      jobTypeLabel: 'Full Time',
-      privacyLabel: 'Private',
-      isUrgent: true,
-      experience: 'fivePlus',
-      tags: ['React', 'App'],
-      bookmarked: false
-    },
-    {
-      id: 6,
-      title: 'Software Engineer (Android), Libraries',
-      company: 'Figma',
-      companyCode: 'FG',
-      badgeVariant: 'info',
-      category: 'Development & IT',
-      location: 'Ernakulam, Kerala',
-      postedText: '5 days ago',
-      postedHoursAgo: 120,
-      salaryText: '₹50k - ₹75k',
-      salaryMin: 50000,
-      salaryMax: 75000,
-      jobType: 'freelance',
-      jobTypeLabel: 'Freelance',
-      privacyLabel: 'Private',
-      isUrgent: true,
-      experience: 'twoYears',
-      tags: ['Android', 'Wordpress'],
-      bookmarked: false
-    },
-    {
-      id: 7,
-      title: 'Digital Marketing Executive',
-      company: 'Malabar Retail',
-      companyCode: 'MR',
-      badgeVariant: 'warning',
-      category: 'Marketing & Sales',
-      location: 'Kannur, Kerala',
-      postedText: '3 hours ago',
-      postedHoursAgo: 3,
-      salaryText: '₹22k - ₹32k',
-      salaryMin: 22000,
-      salaryMax: 32000,
-      jobType: 'fullTime',
-      jobTypeLabel: 'Full Time',
-      privacyLabel: 'Public',
-      isUrgent: false,
-      experience: 'fresh',
-      tags: ['Wordpress', 'Administrative'],
-      bookmarked: false
-    },
-    {
-      id: 8,
-      title: 'Senior Accounts Officer',
-      company: 'Travancore Holdings',
-      companyCode: 'TH',
-      badgeVariant: 'primary',
-      category: 'Accounting / Finance',
-      location: 'Kottayam, Kerala',
-      postedText: '8 days ago',
-      postedHoursAgo: 192,
-      salaryText: '₹35k - ₹50k',
-      salaryMin: 35000,
-      salaryMax: 50000,
-      jobType: 'fullTime',
-      jobTypeLabel: 'Full Time',
-      privacyLabel: 'Private',
-      isUrgent: false,
-      experience: 'threeYears',
-      tags: ['Administrative'],
-      bookmarked: false
-    },
-    {
-      id: 9,
-      title: 'Frontend React Developer',
-      company: 'Technopark Labs',
-      companyCode: 'TL',
-      badgeVariant: 'info',
-      category: 'Development & IT',
-      location: 'Trivandrum, Kerala',
-      postedText: '18 hours ago',
-      postedHoursAgo: 18,
-      salaryText: '₹48k - ₹72k',
-      salaryMin: 48000,
-      salaryMax: 72000,
-      jobType: 'fullTime',
-      jobTypeLabel: 'Full Time',
-      privacyLabel: 'Public',
-      isUrgent: true,
-      experience: 'twoYears',
-      tags: ['React', 'App'],
-      bookmarked: false
-    },
-    {
-      id: 10,
-      title: 'Patient Care Coordinator',
-      company: 'Aster Care',
-      companyCode: 'AC',
-      badgeVariant: 'success',
-      category: 'Healthcare',
-      location: 'Kollam, Kerala',
-      postedText: '12 days ago',
-      postedHoursAgo: 288,
-      salaryText: '₹24k - ₹34k',
-      salaryMin: 24000,
-      salaryMax: 34000,
-      jobType: 'partTime',
-      jobTypeLabel: 'Part Time',
-      privacyLabel: 'Public',
-      isUrgent: false,
-      experience: 'oneYear',
-      tags: ['Administrative'],
-      bookmarked: false
-    },
-    {
-      id: 11,
-      title: 'WordPress & UI Support Specialist',
-      company: 'Infopark Studio',
-      companyCode: 'IS',
-      badgeVariant: 'warning',
-      category: 'Design & Creative',
-      location: 'Kochi, Kerala',
-      postedText: '20 days ago',
-      postedHoursAgo: 480,
-      salaryText: '₹30k - ₹42k',
-      salaryMin: 30000,
-      salaryMax: 42000,
-      jobType: 'freelance',
-      jobTypeLabel: 'Freelance',
-      privacyLabel: 'Private',
-      isUrgent: false,
-      experience: 'oneYear',
-      tags: ['Wordpress', 'Design'],
-      bookmarked: false
-    }
-  ];
+  categories: string[] = [];
+  tags: string[] = [];
+  jobs: JobListingItem[] = [];
+  loading = false;
+  loadError = '';
 
   private querySub?: Subscription;
+  private jobsSub?: Subscription;
 
-  constructor(private route: ActivatedRoute, private authDialog: AuthDialogService) {}
+  constructor(
+    private route: ActivatedRoute,
+    private jobsService: JobsService,
+    private cdr: ChangeDetectorRef
+  , private authDialog: AuthDialogService) {}
 
   openEmployerRegister(): void {
     this.authDialog.open('register', 'employer');
@@ -354,25 +73,58 @@ export class JobComponent implements OnInit, OnDestroy {
       }
       this.currentPage = 1;
     });
+    this.loadJobs();
   }
 
   ngOnDestroy(): void {
     this.querySub?.unsubscribe();
+    this.jobsSub?.unsubscribe();
   }
 
-  get activeJobTypes(): JobTypeKey[] {
-    return (Object.keys(this.jobTypes) as JobTypeKey[]).filter((k) => this.jobTypes[k]);
+  loadJobs(): void {
+    this.loading = true;
+    this.loadError = '';
+    this.jobsSub?.unsubscribe();
+    this.jobsSub = this.jobsService.getPublicJobs().subscribe({
+      next: (result) => {
+        this.jobs = result.items.map((item, index) => toJobListing(item, index));
+        this.categories = uniqueValues(this.jobs.map((job) => job.category).filter((name) => name && name !== 'General'));
+        this.rebuildFilters();
+        this.loading = false;
+        this.currentPage = 1;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.jobs = [];
+        this.categories = [];
+        this.tags = [];
+        this.jobTypeOptions = [];
+        this.experienceOptions = [];
+        this.showSalaryFilter = false;
+        this.datePostedOptions = ALL_DATE_POSTED_OPTIONS.filter((opt) => opt.key === 'all');
+        this.loading = false;
+        this.loadError = err?.error?.response?.message || err?.message || 'Could not load jobs from the server.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
-  get activeExperiences(): ExperienceKey[] {
-    return (Object.keys(this.experienceLevels) as ExperienceKey[]).filter((k) => this.experienceLevels[k]);
+  get visibleExperienceOptions(): FilterOption[] {
+    if (this.showMoreExperience || this.experienceOptions.length <= 5) {
+      return this.experienceOptions;
+    }
+    return this.experienceOptions.slice(0, 5);
+  }
+
+  get salaryRangeLabel(): string {
+    return `${formatSalaryAmount(this.salarySliderMin)} - ${formatSalaryAmount(this.salaryMaxFilter)}`;
   }
 
   get filteredJobs(): JobListingItem[] {
     const kw = this.keyword.trim().toLowerCase();
     const loc = this.location.trim().toLowerCase();
-    const selectedTypes = this.activeJobTypes;
-    const selectedExp = this.activeExperiences;
+    const selectedTypes = this.jobTypeOptions.filter((option) => option.selected).map((option) => option.label);
+    const selectedExp = this.experienceOptions.filter((option) => option.selected).map((option) => option.label);
 
     let result = this.jobs.filter((job) => {
       if (
@@ -392,7 +144,7 @@ export class JobComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      if (selectedTypes.length > 0 && !selectedTypes.includes(job.jobType)) {
+      if (selectedTypes.length > 0 && !selectedTypes.includes(job.jobTypeLabel)) {
         return false;
       }
 
@@ -400,11 +152,11 @@ export class JobComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      if (selectedExp.length > 0 && !selectedExp.includes(job.experience)) {
+      if (selectedExp.length > 0 && !selectedExp.includes(job.experienceLabel)) {
         return false;
       }
 
-      if (job.salaryMin > this.salaryMaxFilter) {
+      if (this.showSalaryFilter && job.salaryMax > 0 && job.salaryMin > this.salaryMaxFilter) {
         return false;
       }
 
@@ -492,42 +244,110 @@ export class JobComponent implements OnInit, OnDestroy {
     this.keyword = '';
     this.location = '';
     this.selectedCategory = '';
-    this.jobTypes = {
-      freelance: false,
-      fullTime: false,
-      internship: false,
-      partTime: false,
-      temporary: false
-    };
+    this.jobTypeOptions.forEach((option) => option.selected = false);
+    this.experienceOptions.forEach((option) => option.selected = false);
     this.selectedDatePosted = 'all';
-    this.experienceLevels = {
-      fresh: false,
-      oneYear: false,
-      twoYears: false,
-      threeYears: false,
-      fourYears: false,
-      fivePlus: false
-    };
-    this.salaryMaxFilter = 120000;
+    this.salaryMaxFilter = this.salarySliderMax;
     this.selectedTag = '';
     this.sortBy = 'newest';
     this.currentPage = 1;
   }
 
-  private matchesDatePosted(hoursAgo: number): boolean {
-    switch (this.selectedDatePosted) {
-      case 'lastHour':
-        return hoursAgo <= 1;
-      case 'last24Hours':
-        return hoursAgo <= 24;
-      case 'last7Days':
-        return hoursAgo <= 24 * 7;
-      case 'last14Days':
-        return hoursAgo <= 24 * 14;
-      case 'last30Days':
-        return hoursAgo <= 24 * 30;
-      default:
-        return true;
+  private rebuildFilters(): void {
+    const selectedTypes = new Set(this.jobTypeOptions.filter((option) => option.selected).map((option) => option.label));
+    const selectedExp = new Set(this.experienceOptions.filter((option) => option.selected).map((option) => option.label));
+
+    this.jobTypeOptions = uniqueValues(this.jobs.map((job) => job.jobTypeLabel))
+      .sort((a, b) => a.localeCompare(b))
+      .map((label) => ({ label, selected: selectedTypes.has(label) }));
+
+    this.experienceOptions = uniqueValues(this.jobs.map((job) => job.experienceLabel))
+      .map((label) => ({ label, selected: selectedExp.has(label) }));
+    if (this.experienceOptions.length <= 5) {
+      this.showMoreExperience = false;
+    }
+
+    this.tags = uniqueValues(this.jobs.reduce<string[]>((names, job) => names.concat(job.tags), []));
+    if (this.selectedTag && !this.tags.includes(this.selectedTag)) {
+      this.selectedTag = '';
+    }
+
+    this.datePostedOptions = ALL_DATE_POSTED_OPTIONS.filter((option) =>
+      option.key === 'all' || this.jobs.some((job) => matchesDateWindow(job.postedHoursAgo, option.key))
+    );
+    if (!this.datePostedOptions.some((option) => option.key === this.selectedDatePosted)) {
+      this.selectedDatePosted = 'all';
+    }
+
+    const disclosed = this.jobs.filter((job) => job.salaryMax > 0 || job.salaryMin > 0);
+    this.showSalaryFilter = disclosed.length > 0;
+    if (!this.showSalaryFilter) {
+      this.salarySliderMin = 0;
+      this.salarySliderMax = 0;
+      this.salaryMaxFilter = 0;
+      return;
+    }
+
+    const highest = Math.max(...disclosed.map((job) => Math.max(job.salaryMin, job.salaryMax)));
+    this.salarySliderMin = 0;
+    this.salarySliderMax = roundSalary(highest);
+    this.salaryStep = this.salarySliderMax > 100000 ? 10000 : 5000;
+    if (this.salaryMaxFilter <= 0 || this.salaryMaxFilter > this.salarySliderMax) {
+      this.salaryMaxFilter = this.salarySliderMax;
     }
   }
+
+  private matchesDatePosted(hoursAgo: number): boolean {
+    return matchesDateWindow(hoursAgo, this.selectedDatePosted);
+  }
+}
+
+const ALL_DATE_POSTED_OPTIONS: { key: DatePostedKey; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'lastHour', label: 'Last Hour' },
+  { key: 'last24Hours', label: 'Last 24 Hours' },
+  { key: 'last7Days', label: 'Last 7 Days' },
+  { key: 'last14Days', label: 'Last 14 Days' },
+  { key: 'last30Days', label: 'Last 30 Days' }
+];
+
+function matchesDateWindow(hoursAgo: number, key: DatePostedKey): boolean {
+  switch (key) {
+    case 'lastHour':
+      return hoursAgo <= 1;
+    case 'last24Hours':
+      return hoursAgo <= 24;
+    case 'last7Days':
+      return hoursAgo <= 24 * 7;
+    case 'last14Days':
+      return hoursAgo <= 24 * 14;
+    case 'last30Days':
+      return hoursAgo <= 24 * 30;
+    default:
+      return true;
+  }
+}
+
+function roundSalary(amount: number): number {
+  if (amount <= 0) {
+    return 0;
+  }
+  const step = amount > 100000 ? 10000 : 5000;
+  return Math.ceil(amount / step) * step;
+}
+
+function formatSalaryAmount(amount: number): string {
+  if (amount >= 100000) {
+    const lakhs = amount / 100000;
+    const label = Number.isInteger(lakhs) ? lakhs.toFixed(0) : lakhs.toFixed(1);
+    return `₹${label}L`;
+  }
+  if (amount >= 1000) {
+    return `₹${Math.round(amount / 1000)}k`;
+  }
+  return `₹${Math.round(amount)}`;
+}
+
+function uniqueValues(values: string[]): string[] {
+  return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
 }
