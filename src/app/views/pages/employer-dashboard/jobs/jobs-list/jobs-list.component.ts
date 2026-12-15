@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LayoutUtilsService, MessageType, QueryParamsModel } from '../../../../../core/_base/crud';
-import { Job, JobService } from '../../../../../core/job';
+import { Job, JobsService } from '../../../../../core/job';
 import { environment } from '../../../../../../environments/environment';
 
 type JobsViewMode = 'list' | 'grid';
@@ -42,7 +42,7 @@ export class JobsListComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
-    private jobService: JobService,
+    private jobService: JobsService,
     private layoutService: LayoutUtilsService
   ) {}
 

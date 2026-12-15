@@ -11,7 +11,7 @@ export class MenuConfig {
         {
           title: 'Company Profile',
           icon: 'la la-user-tie',
-          page: '/employer/company-profile'
+          page: '/employer/profile'
         },
         {
           title: 'Post A New Job',

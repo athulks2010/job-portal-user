@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { map, mergeMap } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
+import { QueryParamsModel } from '../../_base/crud';
 import { apiUrl } from '../../_config/api.config';
 
 const BASE_URL = environment.apiUrl;
@@ -93,7 +94,7 @@ export interface PublicJobsResult {
   providedIn: 'root',
 })
 export class JobsService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getPublicJobs(): Observable<PublicJobsResult> {
     return this.http.get<any>(BASE_URL + apiUrl.jobBrowse).pipe(
@@ -121,6 +122,58 @@ export class JobsService {
           throw new Error(res?.response?.message || 'Job not found');
         })
       );
+  }
+
+  getAllJobs(queryParams: QueryParamsModel): Observable<{ items: any[]; totalCount: number }> {
+    return this.http
+      .get<any>(
+        BASE_URL +
+        apiUrl.getAllJobs +
+        '?pageSize=' +
+        queryParams.pageSize +
+        '&pageNumber=' +
+        queryParams.pageNumber +
+        '&sortField=' +
+        queryParams.sortField +
+        '&sortOrder=' +
+        queryParams.sortOrder +
+        '&searchText=' +
+        encodeURIComponent(queryParams.searchText || '') +
+        (queryParams.filter || '')
+      )
+      .pipe(
+        mergeMap((res) => {
+          if (res?.response?.code === 200) {
+            return of({
+              items: res.data?.items || [],
+              totalCount: res.data?.totalCount || 0,
+            });
+          }
+          return of({ items: [], totalCount: 0 });
+        })
+      );
+  }
+
+  getJob(_id: string): Observable<any> {
+    return this.http.get<any>(BASE_URL + apiUrl.jobSingle + '?_id=' + encodeURIComponent(_id));
+  }
+
+  createJob(data: any): Observable<any> {
+    return this.http.post<any>(BASE_URL + apiUrl.jobCreate, data);
+  }
+
+  updateJob(data: any): Observable<any> {
+    return this.http.put<any>(BASE_URL + apiUrl.jobUpdate, data);
+  }
+
+  deleteJob(_id: string, isDelete: boolean = true): Observable<any> {
+    return this.http.delete<any>(
+      BASE_URL + apiUrl.jobDelete + '?_id=' + encodeURIComponent(_id) + '&isDelete=' + isDelete
+    );
+  }
+
+  updateJobStatus(data: { _id: string; status: string }): Observable<any> {
+    return this.http.put<any>(BASE_URL + apiUrl.jobStatusUpdate, data);
   }
 }
 

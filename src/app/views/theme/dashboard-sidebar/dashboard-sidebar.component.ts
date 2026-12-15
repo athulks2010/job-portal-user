@@ -29,7 +29,7 @@ export class DashboardSidebarComponent implements OnInit, OnDestroy {
   readonly navItems: DashboardNavItem[] = [
     { key: 'dashboard', label: 'Dashboard', icon: 'la la-th-large', route: '/employer/dashboard' },
     { key: 'home', label: 'Home', icon: 'la la-home', route: '/' },
-    { key: 'company-profile', label: 'Company Profile', icon: 'la la-user-tie', route: '/employer/company-profile' },
+    { key: 'company-profile', label: 'Company Profile', icon: 'la la-user-tie', route: '/employer/profile' },
     { key: 'post-job', label: 'Post A New Job', icon: 'la la-paper-plane', route: '/employer/jobs/add' },
     { key: 'manage-jobs', label: 'Manage Jobs', icon: 'la la-briefcase', route: '/employer/jobs/listings' },
     { key: 'draft-jobs', label: 'Draft Jobs', icon: 'la la-file-alt', route: '/employer/jobs/drafts' },
@@ -49,7 +49,7 @@ export class DashboardSidebarComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private store: Store<AppState>
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.syncActiveKey(this.router.url);
@@ -97,7 +97,7 @@ export class DashboardSidebarComponent implements OnInit, OnDestroy {
       this.activeKey = 'manage-jobs';
       return;
     }
-    if (url.startsWith('/employer/company-profile')) {
+    if (url.startsWith('/employer/profile')) {
       this.activeKey = 'company-profile';
       return;
     }

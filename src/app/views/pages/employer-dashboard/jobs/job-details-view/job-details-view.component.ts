@@ -5,7 +5,7 @@ import moment from 'moment';
 import { of, Subject } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 import { LayoutUtilsService, MessageType } from '../../../../../core/_base/crud';
-import { JobService } from '../../../../../core/job';
+import { JobsService } from '../../../../../core/job';
 
 const isTruthyFlag = (val: any): boolean => val === true || val === 'true';
 
@@ -35,10 +35,10 @@ export class JobDetailsViewComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private location: Location,
-    private jobService: JobService,
+    private jobService: JobsService,
     private layoutService: LayoutUtilsService,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.activatedRoute.params.pipe(takeUntil(this.destroy$)).subscribe((params) => {
@@ -153,8 +153,8 @@ export class JobDetailsViewComponent implements OnInit, OnDestroy {
 
     const locationLabel = primaryLocation
       ? [primaryLocation.localityName || primaryLocation.locationName, primaryLocation.cityName]
-          .filter((part: string) => !!String(part || '').trim())
-          .join(', ') || '-'
+        .filter((part: string) => !!String(part || '').trim())
+        .join(', ') || '-'
       : '-';
 
     return {

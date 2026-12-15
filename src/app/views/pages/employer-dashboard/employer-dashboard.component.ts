@@ -52,7 +52,7 @@ export class EmployerDashboardComponent implements OnInit, OnDestroy {
 
   readonly menuItems: DashboardMenuItem[] = [
     { key: 'dashboard', label: 'Dashboard', icon: 'la la-home' },
-    { key: 'company-profile', label: 'Company Profile', icon: 'la la-user-tie' },
+    { key: 'profile', label: 'Company Profile', icon: 'la la-user-tie' },
     { key: 'post-job', label: 'Post A New Job', icon: 'la la-paper-plane' },
     { key: 'manage-jobs', label: 'Manage Jobs', icon: 'la la-briefcase' },
     { key: 'applicants', label: 'All Applicants', icon: 'la la-file-invoice' },
@@ -129,7 +129,7 @@ export class EmployerDashboardComponent implements OnInit, OnDestroy {
   readonly chartValues6m = [196, 132, 215, 362, 210, 252];
   readonly chartValues12m = [165, 220, 290, 340, 275, 380];
 
-  constructor(private router: Router, private store: Store<AppState>) {}
+  constructor(private router: Router, private store: Store<AppState>) { }
 
   ngOnInit(): void {
     this.resolveCompanyNameFromSession();

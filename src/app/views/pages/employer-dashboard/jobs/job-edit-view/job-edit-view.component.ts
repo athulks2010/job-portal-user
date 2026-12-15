@@ -3,7 +3,7 @@ import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LayoutUtilsService, MessageType, QueryParamsModel } from '../../../../../core/_base/crud';
-import { Job, JobService } from '../../../../../core/job';
+import { Job, JobsService } from '../../../../../core/job';
 import {
   AttributesService,
   CategoriesService,
@@ -60,13 +60,13 @@ export class JobEditViewComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private cdr: ChangeDetectorRef,
-    private jobService: JobService,
+    private jobService: JobsService,
     private attributesService: AttributesService,
     private categoriesService: CategoriesService,
     private qualificationsService: QualificationsService,
     private skillsService: SkillsService,
     private layoutService: LayoutUtilsService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.resolveCompanySession();
@@ -318,7 +318,7 @@ export class JobEditViewComponent implements OnInit, OnDestroy {
 
     const request$ = this.editingJobId
       ? this.jobService.updateJob({ ...payload, _id: this.editingJobId })
-      : this.jobService.addJob(payload);
+      : this.jobService.createJob(payload);
 
     this.subscriptions.push(
       request$.subscribe(
@@ -336,8 +336,8 @@ export class JobEditViewComponent implements OnInit, OnDestroy {
                   ? 'Job Updated'
                   : 'Job Created',
               res?.data?.quotaMessage ||
-                res?.response?.message ||
-                (savedAsDraft ? 'Job saved as draft.' : 'Job saved successfully.')
+              res?.response?.message ||
+              (savedAsDraft ? 'Job saved as draft.' : 'Job saved successfully.')
             );
             this.router.navigateByUrl(
               savedAsDraft ? '/employer/jobs/drafts' : '/employer/jobs/listings'
@@ -367,7 +367,7 @@ export class JobEditViewComponent implements OnInit, OnDestroy {
     this.router.navigateByUrl('/employer/jobs/listings');
   }
 
-  isControlHasError(controlName: string, validationType : string = undefined): boolean {
+  isControlHasError(controlName: string, validationType: string = undefined): boolean {
     const control = this.form?.controls?.[controlName];
     if (!control) {
       return false;
@@ -395,12 +395,12 @@ export class JobEditViewComponent implements OnInit, OnDestroy {
     const primary = job.locations?.[0];
     this.selectedLocation = primary
       ? {
-          cityId: primary.cityId || '',
-          localityId: primary.localityId || null,
-          cityName: primary.cityName || '',
-          localityName: primary.localityName || '',
-          coordinates: primary.location?.coordinates || [0, 0]
-        }
+        cityId: primary.cityId || '',
+        localityId: primary.localityId || null,
+        cityName: primary.cityName || '',
+        localityName: primary.localityName || '',
+        coordinates: primary.location?.coordinates || [0, 0]
+      }
       : null;
     this.locationDisplay = this.locationLabelFromJob(job);
 

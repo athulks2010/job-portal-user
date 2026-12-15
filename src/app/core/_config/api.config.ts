@@ -103,7 +103,6 @@ export const apiUrl = {
   getAllLocalities: '/locality/all',
   localityAutocomplete: '/locality/autocomplete',
   localityGeocode: '/locality/geocode',
-  getAllCities: '/city/all',
 
   /* File Upload */
   getFileUploadSingle: '/file-upload/single',
@@ -119,8 +118,6 @@ export const apiUrl = {
   resumeCreate: '/resume/create',
   resumeDefault: '/resume/default',
   resumeDelete: '/resume/delete',
-  profileMe: '/profile/me',
-  profileUpdate: '/profile/update',
 
   /* Documents & Remarks */
   document: '/documents/single',
