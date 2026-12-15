@@ -45,6 +45,8 @@ export class InterceptService implements HttpInterceptor {
         const isPublicAuthRoute =
           request.url.includes("login") ||
           request.url.includes("register") ||
+          request.url.includes("verify-otp") ||
+          request.url.includes("resend-otp") ||
           request.url.includes("signup") ||
           request.url.includes("forgot-password") ||
           request.url.includes("reset-password") ||
@@ -79,6 +81,8 @@ export class InterceptService implements HttpInterceptor {
       request.url.includes("forgot-password") ||
       request.url.includes("login") ||
       request.url.includes("register") ||
+      request.url.includes("verify-otp") ||
+      request.url.includes("resend-otp") ||
       request.url.includes("signup") ||
       request.url.includes("/job/browse") ||
       request.url.includes("https://geolocation-db.com/json/") ||

@@ -47,10 +47,6 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
 	}
 
 	goToLogin(): void {
-		if (this.sourceRole === 'employer') {
-			this.router.navigateByUrl('/auth/employer/login');
-			return;
-		}
 		this.router.navigateByUrl('/').then(() => {
 			this.authDialog.open('login');
 		});

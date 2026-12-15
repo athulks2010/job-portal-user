@@ -192,6 +192,23 @@ $portal-text-body: #5A6B8A;
     position: relative;
     margin-bottom: 22px;
 
+    .phone-row {
+      display: flex;
+      gap: 10px;
+
+      .country-code-input {
+        width: 82px !important;
+        flex: 0 0 82px;
+        text-align: center;
+        padding: 15px 10px !important;
+      }
+
+      .phone-number-input {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+
     label {
       display: block;
       font-size: 15px;
@@ -350,19 +367,19 @@ $portal-text-body: #5A6B8A;
     }
 
     // Hover state
-    &:hover input:not(:checked) + .custom-checkbox {
+    &:hover input:not(:checked)+.custom-checkbox {
       border-color: $portal-blue;
       background-color: #f8fbff;
     }
 
     // Keyboard focus state
-    input:focus-visible + .custom-checkbox {
+    input:focus-visible+.custom-checkbox {
       border-color: $portal-blue;
       box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.18);
     }
 
     // Checked state
-    input:checked + .custom-checkbox {
+    input:checked+.custom-checkbox {
       background-color: $portal-blue;
       border-color: $portal-blue;
 
@@ -374,7 +391,7 @@ $portal-text-body: #5A6B8A;
 
     // Invalid state when required
     &.is-invalid .custom-checkbox,
-    input.is-invalid + .custom-checkbox {
+    input.is-invalid+.custom-checkbox {
       border-color: #D93025;
       background-color: #fff8f8;
     }

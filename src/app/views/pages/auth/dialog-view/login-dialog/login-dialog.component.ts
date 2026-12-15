@@ -36,9 +36,9 @@ export class LoginDialogComponent implements OnInit {
     this.mode = 'login';
   }
 
-  goToEmployerAuth(): void {
+  goToEmployerRegister(): void {
     this.dialogRef.close(false);
-    this.router.navigate([this.mode === 'register' ? '/auth/employer/register' : '/auth/employer/login']);
+    this.router.navigate(['/auth/register']);
   }
 
   close(): void {

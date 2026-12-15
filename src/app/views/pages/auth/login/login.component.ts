@@ -1,198 +1,398 @@
-// Angular
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Input,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  Output
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-// RxJS
-import { Subject, Subscription } from 'rxjs';
-import { finalize, takeUntil, tap } from 'rxjs/operators';
-// Store
+import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { AppState } from '../../../../core/reducers';
-// Layout
-import { EncryptionService, LayoutUtilsService, MessageType } from '../../../../core/_base/crud/';
-// Auth
-import { AuthService, Login } from '../../../../core/auth';
-
+import { Subscription } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
-import { UserLoad, UserModuleLoad } from 'src/app/core/auth/_actions/auth.actions';
+import { AuthService, Login, UserLoad, UserModuleLoad } from '../../../../core/auth';
+import { AppState } from '../../../../core/reducers';
+import { LayoutUtilsService, MessageType } from '../../../../core/_base/crud';
 
 @Component({
   selector: 'app-login',
-  templateUrl: './login.component.html'
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit, OnDestroy {
-  // Public params
-  loginForm: FormGroup;
+  @Input() isDialog = false;
+  @Output() loginSuccess = new EventEmitter<void>();
+  @Output() switchToRegister = new EventEmitter<void>();
+  @Output() closeDialog = new EventEmitter<void>();
+
+  step: 'login' | 'otp' = 'login';
+  unverifiedEmail = '';
+  resendCooldown = 0;
+
+  loginForm!: FormGroup;
+  otpForm!: FormGroup;
   loading = false;
-  passwordType: string[] = ['password'];
-  selectedRole: 'job-seeker' | 'employer' = 'job-seeker';
-  DEMO: any = {};
-  returnUrl: string;
-  userId: string;
+  resending = false;
+  showPassword = false;
 
   private subscriptions: Subscription[] = [];
+  private cooldownTimer: any;
 
   constructor(
+    private fb: FormBuilder,
     private router: Router,
     private route: ActivatedRoute,
-    private auth: AuthService,
+    private authService: AuthService,
     private store: Store<AppState>,
-    private fb: FormBuilder,
+    private layoutService: LayoutUtilsService,
     private cdr: ChangeDetectorRef,
-    private encryptionService: EncryptionService,
-    private layoutService: LayoutUtilsService
-  ) { }
+    private ngZone: NgZone
+  ) {}
 
   ngOnInit(): void {
+    this.loginForm = this.fb.group({
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('[a-zA-Z0-9._+-]{1,}@[a-zA-Z0-9.-]{2,}[.]{1}[a-zA-Z]{2,}')
+        ]
+      ],
+      password: ['', [Validators.required]],
+      remindMe: [false]
+    });
 
-    if (environment.production) {
-      this.DEMO = {
-        email: "",
-        password: ""
-      }
-    } else {
-      this.DEMO = {
-        email: "",
-        password: ""
-        // email: "dotsadmin@viadots.com",
-        // password: "Dots@123"
-      }
-    }
-    this.initLoginForm();
-    const accessToken = localStorage.getItem(environment.accessTokenKey);
-    const user = localStorage.getItem(environment.userSession);
-    this.subscriptions.push(this.route.queryParams.subscribe(params => {
-      if (params.role === 'employer' || params.role === 'job-seeker') {
-        this.selectedRole = params.role;
-      }
-      if (params.type === 'expired') {
-        this.layoutService.showAlert(MessageType.info, "Active session has been expired, please login again to continue.");
-      } else if (params.type === 'unautherizedUser') {
-        this.layoutService.showAlert(MessageType.warning, "Unautherized! Your account has been suspended/deleted. Contact Admin to reactivate account.");
-      } else if (params.type === 'unautherizedPartner') {
-        this.layoutService.showAlert(MessageType.warning, "Unautherized! Partner account has been suspended/deleted. Contact Support to reactivate account.");
-      } else if (accessToken && accessToken.length > 0) {
-        // If user already has an active session, always redirect to home
+    this.otpForm = this.fb.group({
+      otp: ['', [Validators.required, Validators.pattern(/^\d{4}$/)]]
+    });
+
+    if (!this.isDialog) {
+      const accessToken = localStorage.getItem(environment.accessTokenKey);
+      if (accessToken && accessToken.length > 0) {
         this.router.navigateByUrl('/');
         return;
       }
-      if (params.session) {
-        let session = this.encryptionService.decryptQuery(params.session);
-        this.returnUrl = session.returnUrl;
-        this.userId = session.userId;
-        console.log(session);
-      }
-    }));
-  }
 
-  /**
-   * On destroy
-   */
-  ngOnDestroy(): void {
-    this.layoutService.showAlert();
-    this.loading = false;
-    this.subscriptions.forEach(el => el.unsubscribe());
-  }
-
-  selectRole(role: 'job-seeker' | 'employer'): void {
-    this.selectedRole = role;
-  }
-
-  togglePassword(index) {
-    if (this.passwordType[index] === 'password') {
-      this.passwordType[index] = 'text';
-    } else {
-      this.passwordType[index] = 'password';
+      this.subscriptions.push(
+        this.route.queryParams.subscribe((params) => {
+          if (params['type'] === 'expired') {
+            this.layoutService.showAlert(
+              MessageType.info,
+              'Active session has expired, please login again to continue.'
+            );
+          } else if (params['type'] === 'unautherizedUser') {
+            this.layoutService.showAlert(
+              MessageType.warning,
+              'Unauthorized! Your account has been suspended/deleted. Contact Admin to reactivate.'
+            );
+          }
+        })
+      );
     }
   }
 
-  initLoginForm() {
-    this.loginForm = this.fb.group({
-      email: [this.DEMO.email, Validators.compose([
-        Validators.required,
-        Validators.pattern("[a-zA-Z0-9._+-]{1,}@[a-zA-Z0-9.-]{2,}[.]{1}[a-zA-Z]{2,}")
-      ])
-      ],
-      password: [this.DEMO.password, Validators.compose([
-        Validators.required
-      ])
-      ],
-      remindMe: [false, Validators.compose([])
-      ],
-    });
+  ngOnDestroy(): void {
+    if (!this.isDialog) {
+      this.layoutService.showAlert();
+    }
+    this.subscriptions.forEach((s) => s.unsubscribe());
+    this.clearCooldownTimer();
   }
 
-  onSubmit() {
-    const controls = this.loginForm.controls;
-    /** check form */
+  togglePassword(): void {
+    this.showPassword = !this.showPassword;
+  }
+
+  hasError(controlName: string, errorType?: string, form: FormGroup = this.loginForm): boolean {
+    const control = form.get(controlName);
+    if (!control) return false;
+    if (errorType) {
+      return control.hasError(errorType) && (control.dirty || control.touched);
+    }
+    return control.invalid && (control.dirty || control.touched);
+  }
+
+  onOtpInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = (input.value || '').replace(/\D/g, '').slice(0, 4);
+    if (digits !== input.value) {
+      input.value = digits;
+    }
+    this.otpForm.get('otp')?.setValue(digits, { emitEvent: false });
+  }
+
+  goToForgotPassword(): void {
+    if (this.isDialog) {
+      this.closeDialog.emit();
+    }
+    this.router.navigate(['/auth/forgot-password']);
+  }
+
+  onRegisterClick(): void {
+    if (this.isDialog) {
+      this.switchToRegister.emit();
+    } else {
+      this.router.navigate(['/auth/register']);
+    }
+  }
+
+  continueWithGoogle(): void {
+    this.layoutService.showActionNotification(
+      MessageType.info,
+      'Continue with Google',
+      'Google OAuth is ready to connect with your Google Client ID.'
+    );
+  }
+
+  onSubmit(): void {
     if (this.loginForm.invalid) {
-      Object.keys(controls).forEach(controlName =>
-        controls[controlName].markAsTouched()
-      );
+      Object.values(this.loginForm.controls).forEach((c) => c.markAsTouched());
       return;
     }
+
     this.loading = true;
     const authData = {
-      email: controls.email.value,
-      password: controls.password.value
+      email: this.loginForm.value.email.trim().toLowerCase(),
+      password: this.loginForm.value.password
     };
-    this.subscriptions.push(this.auth.login(authData).subscribe(
-      res => {
-        console.log(res);
-        this.loading = false;
-        this.cdr.detectChanges();
-        const code = Number(res?.response?.code);
-        if (code === 200 || code === 201) {
-          if (!res.data.firstTimeLogin) {
-            localStorage.setItem(environment.accessTokenKey, res.data.accessToken);
-            localStorage.setItem(environment.refreshTokenKey, res.data.refreshToken);
-            localStorage.setItem(environment.userSession, JSON.stringify(res.data));
-            this.store.dispatch(new Login({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken }));
-            this.store.dispatch(new UserLoad({ user: res.data }));
-            this.store.dispatch(new UserModuleLoad({ allModules: res.data.role?.modules || [] }));
-            this.router.navigateByUrl(res.data?.userType === 'company' ? '/employer/dashboard' : '/');
-            this.layoutService.showActionNotification(MessageType.success, 'Login Successful', 'Welcome to Kerala Local Jobs!');
+
+    const sub = this.authService.login(authData).subscribe({
+      next: (res: any) => {
+        this.ngZone.run(() => {
+          const code = Number(res?.response?.code);
+          if (code === 200 || code === 201) {
+            if (res.data?.emailVerified === false && !res.data?.accessToken) {
+              this.triggerOtpForUnverifiedEmail(authData.email);
+              return;
+            }
+            this.loading = false;
+            if (!res.data?.firstTimeLogin) {
+              this.completeLogin(res.data);
+            } else {
+              if (this.isDialog) {
+                this.closeDialog.emit();
+              }
+              this.router.navigate(['/auth/change-password'], {
+                queryParams: { token: res.data.accessToken, type: 'first-login' }
+              });
+            }
           } else {
-            this.router.navigate(['/auth/change-password'], { queryParams: { token: res.data.accessToken, type: 'first-login' } });
+            this.loading = false;
+            this.layoutService.showActionNotification(
+              MessageType.danger,
+              'Login Failed',
+              res?.response?.message || 'Unable to sign in.'
+            );
           }
-        } else {
-          this.layoutService.showActionNotification(MessageType.danger, 'Login Failed', res?.response?.message || 'Unable to sign in.');
-        }
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        });
       },
-      error => {
-        this.loading = false;
-        this.cdr.detectChanges();
-        console.log(error);
-        if (error.status === 404) {
-          this.layoutService.showActionNotification(MessageType.danger, 'Login Failed', 'User does not exist');
-        } else if (error.status === 401) {
-          this.layoutService.showActionNotification(MessageType.danger, 'Login Failed', 'Incorrect username or password');
-        } else if (error.status === 403) {
-          this.layoutService.showActionNotification(MessageType.warning, 'Account Suspended', 'Your account has been suspended. Contact administrator.');
-        } else if (error.status === 406) {
-          this.layoutService.showActionNotification(MessageType.warning, 'Partner Account', 'Partner account has been suspended. Contact support.');
-        } else if (error.status === 405) {
-          this.layoutService.showActionNotification(MessageType.warning, 'Onboarding Incomplete', 'Partner onboarding incomplete. Contact support.');
-        } else {
-          this.layoutService.showActionNotification(MessageType.danger, 'Login Error', 'Something went wrong, please try again later.');
-        }
+      error: (error: any) => {
+        this.ngZone.run(() => {
+          const serverMsg = error?.error?.response?.message || error?.error?.message || '';
+          const isUnverifiedEmail =
+            error?.status === 403 &&
+            (error?.error?.requiresVerification ||
+              error?.error?.errorCode === 'EMAIL_NOT_VERIFIED' ||
+              /not verified|verify.*email|unverified/i.test(String(serverMsg)));
+
+          if (isUnverifiedEmail) {
+            this.triggerOtpForUnverifiedEmail(authData.email);
+            return;
+          }
+
+          this.loading = false;
+          let msg = 'Something went wrong, please try again later.';
+          if (error?.status === 404) {
+            msg = 'User does not exist';
+          } else if (error?.status === 401) {
+            msg = 'Incorrect email or password';
+          } else if (error?.status === 403) {
+            msg = serverMsg || 'Your account has been suspended. Contact administrator.';
+          }
+          this.layoutService.showActionNotification(MessageType.danger, 'Login Failed', msg);
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        });
       }
-    ));
+    });
+
+    this.subscriptions.push(sub);
   }
 
-  isControlHasError(controlName: string, validationType: string = undefined): boolean {
-    const control = this.loginForm.controls[controlName];
-    if (!control) {
-      return false;
+  onVerifyOtp(): void {
+    if (this.otpForm.invalid) {
+      this.otpForm.get('otp')?.markAsTouched();
+      return;
     }
-    if (validationType) {
-      const result = control.hasError(validationType) && (control.dirty || control.touched);
-      return result;
+
+    this.loading = true;
+    const payload = {
+      email: this.unverifiedEmail,
+      otp: String(this.otpForm.value.otp).trim()
+    };
+
+    const sub = this.authService.verifyJobseekerOtp(payload).subscribe({
+      next: (res: any) => {
+        this.ngZone.run(() => {
+          this.loading = false;
+          if (res?.data?.accessToken) {
+            this.completeLogin(res.data);
+          } else {
+            this.layoutService.showActionNotification(
+              MessageType.success,
+              'Email Verified',
+              'Your email is verified! Please sign in to continue.'
+            );
+            this.step = 'login';
+          }
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        });
+      },
+      error: (err: any) => {
+        this.ngZone.run(() => {
+          this.loading = false;
+          const errMsg =
+            err?.error?.response?.message ||
+            (Array.isArray(err?.error?.message) ? err.error.message.join(', ') : err?.error?.message) ||
+            'Invalid or expired OTP. Please try again.';
+          this.layoutService.showActionNotification(MessageType.danger, 'Verification Failed', errMsg);
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        });
+      }
+    });
+
+    this.subscriptions.push(sub);
+  }
+
+  onResendOtp(): void {
+    if (this.resendCooldown > 0 || this.resending || !this.unverifiedEmail) {
+      return;
     }
-    if (control.errors && (control.dirty || control.touched)) {
-      return true;
+
+    this.resending = true;
+    const sub = this.authService.resendJobseekerOtp({ email: this.unverifiedEmail }).subscribe({
+      next: () => {
+        this.ngZone.run(() => {
+          this.resending = false;
+          this.startCooldown(60);
+          this.layoutService.showActionNotification(
+            MessageType.success,
+            'OTP Resent',
+            `A new 4-digit OTP has been sent to ${this.unverifiedEmail}.`
+          );
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        });
+      },
+      error: (err: any) => {
+        this.ngZone.run(() => {
+          this.resending = false;
+          const errMsg =
+            err?.error?.response?.message ||
+            err?.error?.message ||
+            'Could not resend OTP. Please try again.';
+          this.layoutService.showActionNotification(MessageType.danger, 'Resend Failed', errMsg);
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        });
+      }
+    });
+
+    this.subscriptions.push(sub);
+  }
+
+  private triggerOtpForUnverifiedEmail(email: string): void {
+    this.layoutService.showActionNotification(
+      MessageType.info,
+      'Email Not Verified',
+      'Your email is not verified. Sending a verification OTP to your email...'
+    );
+
+    const sub = this.authService.resendJobseekerOtp({ email }).subscribe({
+      next: () => {
+        this.ngZone.run(() => {
+          this.loading = false;
+          this.unverifiedEmail = email;
+          this.step = 'otp';
+          this.otpForm.reset();
+          this.startCooldown(60);
+          this.layoutService.showActionNotification(
+            MessageType.success,
+            'OTP Sent',
+            `A 4-digit verification OTP has been sent to ${email}.`
+          );
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        });
+      },
+      error: (err: any) => {
+        this.ngZone.run(() => {
+          this.loading = false;
+          const errMsg =
+            err?.error?.response?.message ||
+            err?.error?.message ||
+            'Your email is not verified, and the OTP could not be sent. Please try again.';
+          this.layoutService.showActionNotification(MessageType.danger, 'Verification Required', errMsg);
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        });
+      }
+    });
+
+    this.subscriptions.push(sub);
+  }
+
+  private completeLogin(data: any): void {
+    localStorage.setItem(environment.accessTokenKey, data.accessToken);
+    localStorage.setItem(environment.refreshTokenKey, data.refreshToken);
+    localStorage.setItem(environment.userSession, JSON.stringify(data));
+    this.store.dispatch(
+      new Login({
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken
+      })
+    );
+    this.store.dispatch(new UserLoad({ user: data }));
+    this.store.dispatch(new UserModuleLoad({ allModules: data.role?.modules || [] }));
+    if (this.isDialog) {
+      this.loginSuccess.emit();
+    } else if (data?.userType !== 'company') {
+      this.router.navigateByUrl('/');
     }
-    return false;
+    this.layoutService.showActionNotification(
+      MessageType.success,
+      'Login Successful',
+      'Welcome to Kerala Local Jobs!'
+    );
+    if (data?.userType === 'company') {
+      this.router.navigateByUrl('/employer/dashboard');
+    }
+  }
+
+  private startCooldown(seconds: number): void {
+    this.clearCooldownTimer();
+    this.resendCooldown = seconds;
+    this.cooldownTimer = setInterval(() => {
+      if (this.resendCooldown > 0) {
+        this.resendCooldown -= 1;
+        this.cdr.detectChanges();
+      } else {
+        this.clearCooldownTimer();
+      }
+    }, 1000);
+  }
+
+  private clearCooldownTimer(): void {
+    if (this.cooldownTimer) {
+      clearInterval(this.cooldownTimer);
+      this.cooldownTimer = null;
+    }
   }
 }
-

@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 // RxJS
-import { catchError, mergeMap, take, tap } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, take, tap } from 'rxjs/operators';
 import { defer, Observable, of } from 'rxjs';
 // NGRX
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -71,12 +71,35 @@ export class AuthEffects {
     .pipe(
       ofType<UserRequested>(AuthActionTypes.UserRequested),
       mergeMap(() => this.auth.getUserByToken().pipe(
-        tap(res => {
+        switchMap(res => {
           const code = Number(res?.response?.code);
           if ((code === 200 || code === 201) && res?.data) {
-            localStorage.setItem(environment.userSession, JSON.stringify(res.data));
-            this.store.dispatch(new UserLoad({ user: res.data }));
-            this.store.dispatch(new UserModuleLoad({ allModules: res.data.role?.modules || [] }));
+            const userData: any = { ...res.data };
+            const companyLookupId = userData.userId || userData._id;
+            if (userData.userType === 'company' && !userData.companyName && companyLookupId) {
+              return this.auth.getCompanyById(companyLookupId).pipe(
+                map((compRes: any) => {
+                  const companyName =
+                    compRes?.data?.companyName ||
+                    compRes?.data?.name ||
+                    compRes?.companyName;
+                  if (companyName) {
+                    userData.companyName = companyName;
+                  }
+                  return userData;
+                }),
+                catchError(() => of(userData))
+              );
+            }
+            return of(userData);
+          }
+          return of(null);
+        }),
+        tap(userData => {
+          if (userData) {
+            localStorage.setItem(environment.userSession, JSON.stringify(userData));
+            this.store.dispatch(new UserLoad({ user: userData }));
+            this.store.dispatch(new UserModuleLoad({ allModules: userData.role?.modules || [] }));
           } else {
             // Keep cached session on soft API failure; only log out if nothing to restore.
             if (!this.restoreCachedUser()) {
