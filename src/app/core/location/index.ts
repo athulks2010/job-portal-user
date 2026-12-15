@@ -52,3 +52,5 @@ export {
 } from './_selectors/district.selectors';
 
 export { District } from './_models/district.model';
+
+export { CitiesService } from './_services/city.service';

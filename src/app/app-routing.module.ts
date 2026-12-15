@@ -48,14 +48,9 @@ const routes: Routes = [
     canActivate: [CompanyAuthGuard],
     children: [
       {
-        path: 'dashboard',
+        path: '',
         loadChildren: () =>
           import('./views/pages/employer-dashboard/employer-dashboard.module').then(m => m.EmployerDashboardModule)
-      },
-      {
-        path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full'
       }
     ]
   },

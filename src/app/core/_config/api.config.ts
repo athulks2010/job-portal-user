@@ -12,6 +12,13 @@ export const apiUrl = {
   changePassword: '/auth/change-password',
   changePasswordByAdmin: '/auth/change-user-password',
   updateProfile: '/auth/member',
+  profileMe: '/profile/me',
+  profileUpdate: '/profile/update',
+
+  /* KYC */
+  kycPacket: '/kyc',
+  kycDocument: '/kyc/document',
+  kycPending: '/kyc/pending',
   getAllModules: '/module/all',
   getAllAdmins: '/admin/all',
   partnerKey: '/ptnrmngmt/auth/partnerkey',
@@ -87,6 +94,7 @@ export const apiUrl = {
   getAllCountries: '/country/all',
   getAllStates: '/state/all',
   getAllDistricts: '/district/all',
+  getAllCities: '/city/all',
   localitySingle: '/locality/single',
   localityCreate: '/locality/create',
   localityUpdate: '/locality/update',

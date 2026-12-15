@@ -1,0 +1,231 @@
+<section class="user-dashboard jobs-list">
+  <div class="dashboard-outer">
+    <div class="upper-title-box">
+      <h3>{{ pageTitle }}</h3>
+      <div class="text">{{ pageSubtitle }}</div>
+    </div>
+
+    <div class="ls-widget manage-toolbar-widget">
+      <div class="widget-content manage-toolbar">
+        <div class="search-wrap">
+          <span class="icon la la-search"></span>
+          <input
+            type="text"
+            [(ngModel)]="searchText"
+            (keyup.enter)="onSearchChange()"
+            placeholder="Search by title, role, or reference..."
+          />
+          <button type="button" class="theme-btn btn-style-one search-btn" (click)="onSearchChange()">Search</button>
+        </div>
+
+        <div class="toolbar-right">
+          <select
+            *ngIf="!isDraftsView"
+            class="custom-portal-select status-filter"
+            [(ngModel)]="statusFilter"
+            (ngModelChange)="onStatusFilterChange()"
+          >
+            <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="Jobs view mode">
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="viewMode === 'list'"
+              (click)="viewMode = 'list'"
+              aria-label="List view"
+            >
+              <i class="la la-list"></i>
+            </button>
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="viewMode === 'grid'"
+              (click)="viewMode = 'grid'"
+              aria-label="Grid view"
+            >
+              <i class="la la-th-large"></i>
+            </button>
+          </div>
+
+          <button type="button" class="theme-btn btn-style-one" (click)="openAddJob()">
+            <i class="la la-plus"></i> Post New Job
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="showing-result">
+      Showing <strong>{{ showingFrom }}-{{ showingTo }}</strong> of <strong>{{ totalCount }}</strong> jobs
+    </div>
+
+    <div class="list-loading" *ngIf="listLoading">
+      <i class="bx bx-loader bx-spin"></i> Loading jobs...
+    </div>
+
+      <div class="empty-state" *ngIf="!listLoading && jobs.length === 0">
+        <i class="la" [ngClass]="isDraftsView ? 'la-file-alt' : 'la-briefcase'"></i>
+        <h4>{{ isDraftsView ? 'No draft jobs' : 'No job postings yet' }}</h4>
+        <p>
+          {{ isDraftsView
+            ? 'Save a job as draft from Post A New Job to see it here.'
+            : 'Create your first opening to start receiving applications.' }}
+        </p>
+        <button type="button" class="theme-btn btn-style-one" (click)="openAddJob()">
+          {{ isDraftsView ? 'Create Draft' : 'Post A New Job' }}
+        </button>
+      </div>
+
+    <!-- LIST VIEW -->
+    <div class="ls-widget" *ngIf="!listLoading && jobs.length && viewMode === 'list'">
+      <div class="widget-content table-pad">
+        <div class="table-outer">
+          <table class="default-table manage-job-table">
+            <thead>
+              <tr>
+                <th>Job Title</th>
+                <th>Applications</th>
+                <th>Created</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let job of jobs; trackBy: trackByJobId">
+                <td>
+                  <h6 class="job-title-link" (click)="openViewJob(job)">{{ job.title }}</h6>
+                  <div class="info">
+                    <i class="la la-map-marker"></i> {{ locationLabel(job) }}
+                    <span *ngIf="job.employmentType"> · {{ job.employmentType }}</span>
+                    <span *ngIf="job.workMode"> · {{ job.workMode }}</span>
+                  </div>
+                  <div class="info" *ngIf="job.jobReferenceCode">Ref: {{ job.jobReferenceCode }}</div>
+                </td>
+                <td>
+                  <div class="applied">
+                    <a href="javascript:void(0)">{{ job.applicationCount || 0 }} Applied</a>
+                  </div>
+                </td>
+                <td>
+                  <div class="date-text">
+                    {{ job.createdAt | date: 'dd MMM yyyy' }}
+                    <div><small>{{ salaryLabel(job) }}</small></div>
+                  </div>
+                </td>
+                <td>
+                  <span class="status" [ngClass]="statusClass(job.status)">{{ formatStatus(job.status) }}</span>
+                </td>
+                <td>
+                  <div class="option-box">
+                    <ul class="option-list">
+                      <li>
+                        <button type="button" title="View" (click)="openViewJob(job)">
+                          <i class="la la-eye"></i>
+                        </button>
+                      </li>
+                      <li>
+                        <button type="button" title="Edit" (click)="openEditJob(job)">
+                          <i class="la la-pencil"></i>
+                        </button>
+                      </li>
+                      <li *ngIf="job.status === 'Draft' || job.status === 'Paused'">
+                        <button type="button" title="Publish" (click)="updateStatus(job, 'Active')">
+                          <i class="la la-check"></i>
+                        </button>
+                      </li>
+                      <li *ngIf="job.status === 'Active'">
+                        <button type="button" title="Pause" (click)="updateStatus(job, 'Paused')">
+                          <i class="la la-pause"></i>
+                        </button>
+                      </li>
+                      <li>
+                        <button type="button" class="btn-danger-action" title="Delete" (click)="deleteJob(job)">
+                          <i class="la la-trash"></i>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div class="jobs-grid" *ngIf="!listLoading && jobs.length && viewMode === 'grid'">
+      <div class="job-card" *ngFor="let job of jobs; trackBy: trackByJobId">
+        <div class="job-card-top">
+          <span class="status" [ngClass]="statusClass(job.status)">{{ formatStatus(job.status) }}</span>
+          <div class="option-box">
+            <ul class="option-list">
+              <li>
+                <button type="button" title="View" (click)="openViewJob(job)">
+                  <i class="la la-eye"></i>
+                </button>
+              </li>
+              <li>
+                <button type="button" title="Edit" (click)="openEditJob(job)">
+                  <i class="la la-pencil"></i>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="btn-danger-action" title="Delete" (click)="deleteJob(job)">
+                  <i class="la la-trash"></i>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <h5 class="job-card-title" (click)="openViewJob(job)">{{ job.title }}</h5>
+        <p class="meta"><i class="la la-map-marker"></i> {{ locationLabel(job) }}</p>
+        <p class="meta">
+          <i class="la la-briefcase"></i>
+          {{ job.employmentType || 'Employment N/A' }} · {{ job.workMode || 'Mode N/A' }}
+        </p>
+        <p class="meta"><i class="la la-money-bill"></i> {{ salaryLabel(job) }}</p>
+        <div class="job-card-footer">
+          <span>{{ job.applicationCount || 0 }} Applied</span>
+          <span>{{ job.createdAt | date: 'dd MMM yyyy' }}</span>
+        </div>
+        <div class="job-card-actions">
+          <button
+            *ngIf="job.status === 'Draft' || job.status === 'Paused'"
+            type="button"
+            class="theme-btn btn-style-one"
+            (click)="updateStatus(job, 'Active')"
+          >
+            Publish
+          </button>
+          <button
+            *ngIf="job.status === 'Active'"
+            type="button"
+            class="theme-btn btn-style-three"
+            (click)="updateStatus(job, 'Paused')"
+          >
+            Pause
+          </button>
+          <button type="button" class="theme-btn btn-style-three" (click)="openViewJob(job)">View</button>
+          <button type="button" class="theme-btn btn-style-three" (click)="openEditJob(job)">Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination-wrap" *ngIf="!listLoading && totalCount > pageSize">
+      <button type="button" class="page-btn" [disabled]="pageNumber <= 1" (click)="changePage(pageNumber - 1)">
+        Prev
+      </button>
+      <span class="page-indicator">Page {{ pageNumber }} of {{ totalPages }}</span>
+      <button
+        type="button"
+        class="page-btn"
+        [disabled]="pageNumber >= totalPages"
+        (click)="changePage(pageNumber + 1)"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</section>

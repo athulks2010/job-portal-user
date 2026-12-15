@@ -1,6 +1,8 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { Logout } from '../../../core/auth';
 import { AppState } from '../../../core/reducers';
 
@@ -17,7 +19,7 @@ export interface DashboardNavItem {
   templateUrl: './dashboard-sidebar.component.html',
   styleUrls: ['./dashboard-sidebar.component.scss']
 })
-export class DashboardSidebarComponent {
+export class DashboardSidebarComponent implements OnInit, OnDestroy {
   @Input() collapsed = false;
   @Input() mobileOpen = false;
   @Output() closeMobile = new EventEmitter<void>();
@@ -27,9 +29,10 @@ export class DashboardSidebarComponent {
   readonly navItems: DashboardNavItem[] = [
     { key: 'dashboard', label: 'Dashboard', icon: 'la la-th-large', route: '/employer/dashboard' },
     { key: 'home', label: 'Home', icon: 'la la-home', route: '/' },
-    { key: 'company-profile', label: 'Company Profile', icon: 'la la-user-tie', route: '/employer/dashboard' },
-    { key: 'post-job', label: 'Post A New Job', icon: 'la la-paper-plane', route: '/employer/dashboard' },
-    { key: 'manage-jobs', label: 'Manage Jobs', icon: 'la la-briefcase', route: '/employer/dashboard' },
+    { key: 'company-profile', label: 'Company Profile', icon: 'la la-user-tie', route: '/employer/company-profile' },
+    { key: 'post-job', label: 'Post A New Job', icon: 'la la-paper-plane', route: '/employer/jobs/add' },
+    { key: 'manage-jobs', label: 'Manage Jobs', icon: 'la la-briefcase', route: '/employer/jobs/listings' },
+    { key: 'draft-jobs', label: 'Draft Jobs', icon: 'la la-file-alt', route: '/employer/jobs/drafts' },
     { key: 'applicants', label: 'All Applicants', icon: 'la la-file-invoice', route: '/employer/dashboard' },
     { key: 'shortlisted', label: 'Shortlisted Resumes', icon: 'la la-bookmark', route: '/employer/dashboard' },
     { key: 'packages', label: 'Packages', icon: 'la la-box', route: '/employer/dashboard' },
@@ -41,10 +44,25 @@ export class DashboardSidebarComponent {
     { key: 'delete-profile', label: 'Delete Profile', icon: 'la la-trash', danger: true }
   ];
 
+  private subscriptions: Subscription[] = [];
+
   constructor(
     private router: Router,
     private store: Store<AppState>
   ) {}
+
+  ngOnInit(): void {
+    this.syncActiveKey(this.router.url);
+    this.subscriptions.push(
+      this.router.events
+        .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+        .subscribe((event) => this.syncActiveKey(event.urlAfterRedirects))
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
+  }
 
   onItemClick(item: DashboardNavItem): void {
     this.closeMobile.emit();
@@ -55,6 +73,40 @@ export class DashboardSidebarComponent {
     this.activeKey = item.key;
     if (item.route) {
       this.router.navigateByUrl(item.route);
+    }
+  }
+
+  private syncActiveKey(url: string): void {
+    if (
+      url.startsWith('/employer/jobs/add') ||
+      url.startsWith('/employer/jobs/edit') ||
+      url.startsWith('/employer/job-posting')
+    ) {
+      this.activeKey = 'post-job';
+      return;
+    }
+    if (url.startsWith('/employer/jobs/drafts')) {
+      this.activeKey = 'draft-jobs';
+      return;
+    }
+    if (
+      url.startsWith('/employer/jobs/listings') ||
+      url.startsWith('/employer/jobs/view') ||
+      url.startsWith('/employer/manage-jobs')
+    ) {
+      this.activeKey = 'manage-jobs';
+      return;
+    }
+    if (url.startsWith('/employer/company-profile')) {
+      this.activeKey = 'company-profile';
+      return;
+    }
+    if (url.startsWith('/employer/dashboard')) {
+      this.activeKey = 'dashboard';
+      return;
+    }
+    if (url === '/' || url.startsWith('/?')) {
+      this.activeKey = 'home';
     }
   }
 }
